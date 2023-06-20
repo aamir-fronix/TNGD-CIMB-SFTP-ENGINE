@@ -1,12 +1,35 @@
-import { Controller, Get } from '@nestjs/common';
-import { AppService } from './app.service';
+import {
+  Body,
+  Controller,
+  Get,
+  Post,
+  UnauthorizedException,
+} from '@nestjs/common';import { AppService } from './app.service';
+import { CertsService } from './certs/certs.service';
 
 @Controller()
 export class AppController {
-  constructor(private readonly appService: AppService) {}
+  constructor(private readonly appService: AppService,
+        private certsService: CertsService,
+) {
 
-  @Get()
-  getHello(): string {
-    return this.appService.getHello();
+  this.appService.decrypt_TNGD_CIMB_INBOUND('/Users/rangaswamy/workspace/kritya-projects/UTMB/TNGD-CIMB/test/TNGD_CIMB/TNGD_CIMB_IN','tngd_test.txt.pgp', 'test.pgp');
+}
+
+  @Post('/createCert')
+  async createCert(@Body() body) {
+    return await this.certsService.createCert(body);
   }
+
+  @Post('/getCert')
+  async getCert(@Body() body) {
+    return await this.certsService.getCertByName(body.cert_name);
+  }
+
+  @Post('/updateCert')
+  async updateCert(@Body() body) {
+    return await this.certsService.updateCert(body.cert_name, body.cert);
+  }
+
+  
 }
