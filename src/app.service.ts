@@ -40,7 +40,7 @@ export class AppService {
   }
   
 
-  @Cron('10 * * * * *')
+  //@Cron('10 * * * * *')
   get_TNGD_Inbound_Files() {
     console.log('get_TNGD_Inbound_Files');
     let config: { host: string; port: number; username: string; privateKey: any; };
@@ -799,7 +799,7 @@ cLM=
 
 
 ///===========GET CIMB SFTP OUTBOUND FILES TO UTMB========================================================================================================================
-@Cron('10 * * * * *')
+//@Cron('10 * * * * *')
   get_Outbound_Response_Files_From_CIMB() {
     //appService.testMessage(data.file.filename);
 
@@ -852,7 +852,7 @@ cLM=
                 } catch (error) {
                   let downloadStatus = await this.logService.isIt_H2H_Response_Downloaded(file.name);
                   if (downloadStatus == false) {
-                    await this.downloadSFTPFile(file.name);
+                    await this.download_TNGD_CIMB_H2H_Response_File(file.name);
                   } else {
                     console.log(
                       'Response File Already Downloaded Based On DB : ' +
@@ -886,55 +886,56 @@ cLM=
 ///======================DOWNLOAD H2H RESPONSE FILE FROM CIMB================================================================================================================
 
 
-  async downloadSFTPFile(fileName: string) {
-    this.info('SFTP File to be downloaded :' + fileName);
+  async download_TNGD_CIMB_H2H_Response_File(fileName: string) {
+    this.info('SFTP File to be downloaded ::download_TNGD_CIMB_H2H_Response_File :' + fileName);
 
     const SSH_KEY = this.getValueFromConfigName('CIMB_SSH_KEY');
     const Client = require('ssh2-sftp-client');
-    const CIMB_RESPONSE = this.getValueFromConfigName('CIMB_RESPONSE');
+    const CIMB_RESPONSE = this.getValueFromConfigName('CIMB-TNGD-H2H-RESPONSE');
     const dst = fs.createWriteStream(CIMB_RESPONSE + fileName);
     const remotePath = '/Outbound/' + fileName;
 
     let config;
 
+    
     if (isProd) {
       config = {
         host: 'esbssp.cimb.com',
         port: 6039,
-        username: 'UTMB_TNG',
+        username: 'UTMB1',
         privateKey: fs.readFileSync(SSH_KEY),
       };
     } else {
       config = {
         host: 'uatesbssp.cimb.com',
         port: 6039,
-        username: 'UTMB_TNG',
+        username: 'UTMB1',
         privateKey: fs.readFileSync(SSH_KEY),
       };
     }
 
     const client = new Client();
-    console.log('New Download File Found :' + fileName);
+    console.log('New H2H Response  File Found :: download_TNGD_CIMB_H2H_Response_File :' + fileName);
     // this.info('New Upload File Found :' + localFullPathWithFileName);
     client
       .connect(config)
       .then(async () => {
-        console.log('downloading to path :' + CIMB_RESPONSE + fileName);
+        console.log('downloading to path :: download_TNGD_CIMB_H2H_Response_File :' + CIMB_RESPONSE + fileName);
         // this.info('uploading to path :' + remotePath + '/' + fileName);
 
         await client
           .get(remotePath, dst)
           .then(async (response) => {
             // console.log('SFTP Upload Response +' + JSON.stringify(response));
-            this.info('SFTP Download Response +' + JSON.stringify(response));
+            this.info('SFTP Download H2H Response :: download_TNGD_CIMB_H2H_Response_File:' + JSON.stringify(response));
           })
           .catch(async (err) => {
-            console.log('SFTP Download Error :' + JSON.stringify(err));
+            console.log('SFTP Download Error :: download_TNGD_CIMB_H2H_Response_File :' + JSON.stringify(err));
             // this.error('SFTP Upload Error :' + JSON.stringify(err));
           });
       })
       .then((response) => {
-        console.log('Closing SFTP Download Connection...');
+        console.log('Closing SFTP Download Connection :: download_TNGD_CIMB_H2H_Response_File :');
         // this.info('Closing SFTP Connection...');
         client.end();
       })
@@ -946,6 +947,369 @@ cLM=
 
 
 ///======================DOWNLOAD H2H RESPONSE FILE FROM CIMB================================================================================================================
+
+///======================START CIMB TNGD H2H RESPONSE FOLDER WATCHER===========================================
+
+
+  start_CIMB_TNGD_H2H_RESPONSE_Watcher(path: string) {
+    const chokidar = require('chokidar');
+    const INTERVAL = 20000;
+    chokidar
+      .watch(path, {
+        persistent: false,
+
+        ignoreInitial: false,
+        followSymlinks: true,
+        cwd: path,
+        disableGlobbing: false,
+
+        usePolling: true,
+        interval: INTERVAL,
+        binaryInterval: INTERVAL,
+        alwaysStat: false,
+        depth: 1,
+        awaitWriteFinish: {
+          stabilityThreshold: INTERVAL,
+          pollInterval: INTERVAL,
+        },
+
+        ignorePermissionErrors: true,
+        atomic: true,
+      })
+      .on('add', async (fileName) => {
+        log('New TNGD H2H Response File Found : ' + fileName);
+        this.info('New TNGD H2H Response File Found : ' + fileName);
+        const { birthtime } = fs.statSync(path + fileName);
+
+        console.log('created time : ' + birthtime);
+
+        let uploadStatus = await this.logService.isIt_file_uploaded_to_TNGD(
+          fileName.split('.')[0],
+        );
+        if (uploadStatus == false) {
+            await this.process_TNGD_CIMB_ResponseFile(path, fileName);
+        } else {
+          console.log('STNGD H2H Response File Already Decrypted And Uploaded : ' + fileName);
+        }
+      });
+  }
+
+///======================START CIMB TNGD H2H RESPONSE FOLDER WATCHER===========================================
+
+
+////======================PROCESS RESPONSE FILES===============================================================
+async process_TNGD_CIMB_ResponseFile(path: string, fileName: string) {
+    const fileExtension = fileName.substring(fileName.lastIndexOf('.') + 1);
+    console.log('Processing new response path : ' + path);
+    console.log('Processing new response file : ' + fileName);
+    this.info('Processing new response file : ' + fileName);
+
+    let fileType;
+    
+    if (fileName.includes('.txt')) {
+      fileType = 'txt';
+    }
+    if (fileName.includes('.ERR')) {
+      fileType = 'ERR';
+    }
+
+    if (fileExtension.toUpperCase() === 'pgp'.toUpperCase()) {
+      let decryptedData = await this.decrypt_TNGD_CIMB_RESPONSE_file(
+        this.getValueFromConfigName('CIMB-TNGD-H2H-RESPONSE'),
+        this.getValueFromConfigName('CIMB-TNGD-H2H-RESPONSE-DECRYPTED'), 
+        fileName,);
+      // let assets = this.logService.updateDownloadStatusLog(
+      //   fileName.substring(0, 24) + '.pgp',
+      //   fileName,
+      //   fileType,
+      //   decryptedData,
+      // );
+    } else {
+      console.log('Found Non PGP TNGD CIMB Response File :' + fileName);
+      this.info('Found Non PGP TNGD CIMB Response File :' + fileName);
+    }
+  }
+
+
+///============================================================================================================
+
+//=============DATE FORMAT============================================================
+formatDate(date) {
+    var d = new Date(date),
+      month = '' + (d.getMonth() + 1),
+      day = '' + d.getDate(),
+      year = d.getFullYear();
+
+    if (month.length < 2) month = '0' + month;
+    if (day.length < 2) day = '0' + day;
+
+    return [year, month, day].join('');
+  }
+//====================================================================================
+
+//============================DECRYPT TNGD CIMB RESPONSE==================================
+async decrypt_TNGD_CIMB_RESPONSE_file(path: string, decryptPath, fileName: string) {
+    try {
+      console.log('decrypt_TNGD_CIMB_RESPONSE_file  : ' + path + fileName);
+
+      let certName;
+
+      if (isProd) {
+      certName = 'PROD-TNGD-CIMB-DECRYPT-KEY';
+    } else {
+      certName = 'UAT-TNGD-CIMB-DECRYPT-KEY';
+    }
+
+      const decryptionPrivateKeyArmored = await this.certsService.getCertByName(
+        certName,
+      );
+
+      const passphrase = 'Kritya@123_';
+
+      const decryptionKey = await openpgp.decryptKey({
+        privateKey: await openpgp.readPrivateKey({
+          armoredKey: decryptionPrivateKeyArmored.cert,
+        }),
+        passphrase,
+      });
+
+      console.log('Reading Response PGP file to :' + path + fileName);
+      this.info('Reading Response PGP file to :' + path + fileName);
+
+      const dataToBeDecryptedInPGPFormat = fs.readFileSync(path + fileName);
+
+      // console.log(
+      //   'data to be decrypted in pgp format :' + dataToBeDecryptedInPGPFormat,
+      // );
+
+      const encryptedMessage = await openpgp.readMessage({
+        armoredMessage: dataToBeDecryptedInPGPFormat.toString(), // parse encrypted bytes
+      });
+
+      //console.log('actual encrypted message :' + encryptedMessage);
+
+      const { data: decryptedData } = await openpgp.decrypt({
+        message: encryptedMessage,
+        decryptionKeys: decryptionKey, // decrypt with password
+        config: { allowInsecureDecryptionWithSigningKeys: true },
+      });
+      //console.log('decrypted message :' + Buffer.from(decryptedData).toString()); // Uint8Array([0x01, 0x01, 0x01])
+
+
+      let log = await this.logService.get_TNGD_CIMB_log(fileName.split('.')[0]);
+
+      let originalFileNameWithoutExtension = log.original_file_name.split('.')[0];
+
+      let decryptedFileName =  originalFileNameWithoutExtension + "." +  fileName.split('.')[1];
+
+      let fullFileName = log.file_name;
+
+      fs.writeFileSync(
+       decryptPath  + decryptedFileName,
+        Buffer.from(decryptedData).toString(), 
+      );
+
+      console.log(
+        'Decrypted the response file : ' +
+          path +
+          fileName +
+          ' to : ' +
+          decryptPath  + decryptedFileName
+      );
+      this.info(
+        'Decrypted the response file : ' +
+          path +
+          fileName +
+          ' to : ' +
+          decryptPath + decryptedFileName
+      );
+
+
+      this.encrypt_TNGD_CIMB_Response(decryptPath, decryptedFileName, fullFileName)
+
+      return Buffer.from(decryptedData).toString();
+    } catch (error) {
+      console.log('Error in decrypt_TNGD_CIMB_RESPONSE_file : ' + error);
+    }
+  }
+
+
+
+//===========================DECRYPT TNGD CIMB RESPONSE====================================
+
+
+
+
+///========================================TNGD-CIMB-RESPONSE ENCRYPTION============================================
+  async encrypt_TNGD_CIMB_Response(path, fileName: string, fullFileName) {
+
+    let moment = moment_tz().tz('Asia/Kuala_Lumpur');
+
+    console.log("encrypt_TNGD_CIMB_Response .... " );
+    console.log("path : " + path);
+    console.log("fileName : " + fileName);
+
+
+    //THIS IS TNGD UAT ENCRYPTION KEY TO SEND CIMB RESPONSE FILE TO TNGD
+    let encryptionPublicKeyArmored = `-----BEGIN PGP PUBLIC KEY BLOCK-----
+
+mQENBGQmhGMBCACPcWVY8l0qT5EPA+AEJDx+nuHbFGcKHlrDOV9HHScinub8EwijvQV9J9G+uo5S
+VUIFt+wgWOS9OrjX7RYWr98kbceOvUhfSO0ufdOtlFZvGZ9DWY9kMAq4l4kFk5RCK2OMq2l277ut
+hHvEUDnUdWZT7s/xQzD2y2MV4urvho+WWY2xCFcWjvXv3owkqpMbO1v6+d/9bzMMufZvhpbaH6d9
+oDLDclPxE10kpTH6ntGYSls4IadESv/VjZ54kjYIWF4tH8WVpNb5IkNoXquBNNQmFdB49ELWs1+g
+ucZGAHHV218qHLB1XGdoet1h2VOSYVsBTmN2HS9h+sCA6yA7pycBABEBAAG0AIkBHAQQAQIABgUC
+ZCaEYwAKCRCWclZbuUdoua04B/907wzkDbSO3C6By5e2iPbR2jYqkaTgyg4A6YZn68hF5fMd+Owg
+qcJu7a4RCtqyN73qNA1BSLhcUptJ8jE4f4jQei+9OQiZFQlZfBzcArUhPTBH6HkeMu2tBAXIxjof
+zK1gFgbJvlrKXYE7jNX49tgTIDLTvGzyBVyN8ZlzvsGtOBFnc3dk852/R1+G1DSW83eIBLSq5olV
+kQ2SkCl+7vrwOW7/0vX6xY81bFcFJN7vnIFwEHfk7e7JwjA7FPA+ufnu6675rJ10dXp+sqr0vJsZ
+9x1x0qVm5jOvgh/dleDNWrBgdwEi9qmICBlqDeqX+JWjmHVML1QetUJCGr3LgLXW
+-----END PGP PUBLIC KEY BLOCK-----`;
+
+   
+    const encryptionKey = await openpgp.readKey({
+      armoredKey: encryptionPublicKeyArmored,
+    });
+
+    const plainData = fs.readFileSync(
+      path + '/' + fileName,
+    );
+
+    const binaryMessage = await openpgp.createMessage({
+      binary: new Uint8Array(plainData),
+    });
+
+    const encryptedPGPMessage = await openpgp.encrypt({
+      message: binaryMessage, // input as Message object
+      encryptionKeys: encryptionKey,
+      format: 'armored',
+    });
+
+    fs.writeFileSync(
+      path + '/' + fileName + '.pgp',
+      encryptedPGPMessage,
+    );
+
+    await this.logService.updateLog({
+      file_name:
+       fullFileName,
+      from: 'UTMB',
+      to: 'TNGD',
+      status: 'ENCRYPTED',
+      description: 'Encrypted The CIMB-TNGD Response File',
+      source_path_with_file_name:
+        path + '/' + fileName,
+      target_path_with_file_name:
+        path + '/' + fileName + '.pgp',
+      encrypted_date: moment.format('YYYY-MM-DD HH:mm:ss'),
+      updated_date: moment.format('YYYY-MM-DD HH:mm:ss'),
+    });
+
+    let todaysDate = this.formatDate(new Date());
+    let ftpLocation = '/UTMB/SBX/RES_FILE/CIMB/';
+    await this.upload_CIMB_Response_To_TNGD(
+      this.getValueFromConfigName('TNGD_RESPONSE') + fileName + '.pgp',
+      fileName + '.pgp',
+      ftpLocation + todaysDate,
+      fullFileName
+    );
+
+    console.log("Encrypted Message :",encryptedPGPMessage)
+
+    return encryptedPGPMessage;
+  }
+
+///========================================TNGD-CIMB-TNGD RESPONSE ENCRYPTION============================================
+
+///========================================UPLOAD CIMB-TNGD RESPONSE ============================================
+
+  async upload_CIMB_Response_To_TNGD(
+    localFullPathWithFileName: string,
+    fileName: string,
+    remotePath: string,
+    fileNameInDB
+  ) {
+
+    let moment = moment_tz().tz('Asia/Kuala_Lumpur');
+    this.info('SFTP remotePath :' + localFullPathWithFileName);
+    this.info('localFile :' + fileName);
+
+    const SSH_KEY = this.getValueFromConfigName('TNGD_CIMB_SFTP_KEY');
+    const Client = require('ssh2-sftp-client');
+
+    let config;
+
+    if (isProd) {
+      config = {
+        host: '47.254.201.24',
+        port: 2222,
+        username: 'UTMB_user_sbx',
+        privateKey: fs.readFileSync(SSH_KEY),
+      };
+    } else {
+      config = {
+        host: '47.254.201.24',
+        port: 2222,
+        username: 'UTMB_user_sbx',
+        privateKey: fs.readFileSync(SSH_KEY),
+      };
+    }
+
+    const client = new Client();
+    console.log('New H2H CIMB Response File Upload to TNGD :' + localFullPathWithFileName);
+    client
+      .connect(config)
+      .then(async () => {
+        return client.mkdir(remotePath, false);
+      })
+      .then(async () => {
+        console.log('uploading to path :' + remotePath + '/' + fileName);
+        return client.put(
+          fs.readFileSync(localFullPathWithFileName),
+          remotePath + '/' + fileName,
+        );
+      })
+      .then(async (response) => {
+        await this.logService.updateLog({
+          file_name: fileNameInDB,
+          from: 'UTMB',
+          to: 'TNGD',
+          status: 'UPLOADED',
+          description: 'Uploaded The CIMB Response File To TNGD SFTP',
+          source_path_with_file_name: localFullPathWithFileName,
+          target_path_with_file_name: remotePath + '/' + fileName,
+          uploaded_date: moment.format('YYYY-MM-DD HH:mm:ss'),
+          updated_date: moment.format('YYYY-MM-DD HH:mm:ss'),
+        });
+
+        this.info('SFTP Upload Response +' + JSON.stringify(response));
+      })
+      .catch(async (err) => {
+        console.log('SFTP Upload Error :' + JSON.stringify(err));
+        await this.logService.updateLog({
+          file_name: fileNameInDB,
+          from: 'UTMB',
+          to: 'TNGD',
+          status: 'FAILED',
+          description:
+            'Failed To Uploaded The CIMB Response File To TNGD SFTP',
+          source_path_with_file_name: localFullPathWithFileName,
+          target_path_with_file_name: remotePath + '/' + fileName,
+          uploaded_date: moment.format('YYYY-MM-DD HH:mm:ss'),
+          updated_date: moment.format('YYYY-MM-DD HH:mm:ss'),
+        });
+      })
+      .then(() => {
+        console.log('Closing SFTP Connection...');
+
+        client.end();
+      })
+      .catch((err) => {
+        console.log(err.message);
+        this.error(err.message);
+      });
+  }
+///========================================UPLOAD CIMB-TNGD RESPONSE ============================================
+
 getValueFromConfigName(configName: string): string {
     return this.configService.get<string>(configName);
   }
