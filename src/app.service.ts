@@ -629,7 +629,8 @@ cLM=
    }
       
 
-   // await this.upload_TNGD_INBOUND_TO_CIMB();
+    await this.upload_TNGD_INBOUND_TO_CIMB(this.getValueFromConfigName('TNGD_UTMB_CIMB_IN') + sequenceObject.encrypt_file_name,
+     sequenceObject);
    // console.log("Encrypted Message :",encryptedPGPMessage)
 
    console.log("Encrypted Message  Successfully:");
@@ -643,9 +644,10 @@ cLM=
 ///========================================TNGD-CIMB-INBOUND UPLOAD============================================
  async upload_TNGD_INBOUND_TO_CIMB(
     localFullPathWithFileName: string,
-    fileName: string,
-    remotePath: string,
+    sequenceObject:any
   ) {
+    let fileName = sequenceObject.encrypt_file_name;
+    let remotePath = '/Inbound/'+fileName;
     // console.log('SFTP remotePath :' + localFullPathWithFileName);
     // console.log('localFile :' + fileName);
     this.info('localFullPathWithFileName :' + localFullPathWithFileName);
@@ -679,20 +681,20 @@ cLM=
     console.log('New TNGD Inbound Upload File Found to CIMB Inbound :' + localFullPathWithFileName);
     client
       .connect(config).
-       then(async () => {
-        return client.mkdir(remotePath, false);
-      })
-      .then(async () => {
-        console.log('CIMB SFTP Outbound Uploading Path :' + remotePath + '/' + fileName);
+      //  then(async () => {
+      //   return client.mkdir(remotePath, false);
+      // })
+      then(async () => {
+        console.log('CIMB SFTP Inbound Uploading Path :' + remotePath + '/' + fileName);
         // this.info('uploading to path :' + remotePath + '/' + fileName);
 
         return await client
           .put(
             fs.readFileSync(localFullPathWithFileName),
-            remotePath + '/' + fileName,
+            remotePath,
           )
           .then(async (response) => {
-            // console.log('SFTP Upload Response +' + JSON.stringify(response));
+             console.log('SFTP Inbound Upload Response :+' + JSON.stringify(response));
 
             let moment = moment_tz().tz('Asia/Kuala_Lumpur');
             await this.logService.updateLog({
@@ -718,7 +720,7 @@ cLM=
             // );
           })
           .catch(async (err) => {
-            console.log('CIMB SFTP Upload Error :' + JSON.stringify(err));
+            console.log('CIMB Inbound SFTP Upload Error :' + JSON.stringify(err));
             let moment = moment_tz().tz('Asia/Kuala_Lumpur');
 
             await this.logService.updateLog({
