@@ -13,14 +13,17 @@ import { LogsService } from './logs/logs.service';
 import e = require('express');
 import { Cron } from '@nestjs/schedule';
 import { MailService } from './mail/mail.service';
+import { AnyNaptrRecord } from 'dns';
 let BASE_PATH = '';
 
 const openpgp = require('openpgp');
 const fs = require('fs');
 const isProd = false;
+let it: any;
 
 @Injectable()
 export class AppService {
+
 
 
 
@@ -32,6 +35,8 @@ export class AppService {
     private readonly logService: LogsService,
     private readonly mailService: MailService,
   ) {
+
+     it = this.generateFileSequenceNumber(1, 2000, 1);
     let moment = moment_tz().tz('Asia/Kuala_Lumpur');
 
     console.log(
@@ -183,6 +188,7 @@ export class AppService {
 
 //=========TNGD-CIMB-IN WATCHER========================================================
 start_TNGD_CIMB_INBOUND_Watcher(path: string) {
+    console.log('start_TNGD_CIMB_INBOUND_Watcher started...');
     const chokidar = require('chokidar');
     const INTERVAL = 10000;
     chokidar
@@ -208,20 +214,28 @@ start_TNGD_CIMB_INBOUND_Watcher(path: string) {
         atomic: true,
       })
       .on('add', async (fileName: string) => {
-        console.log('New TNGD-CIMB-INBOUND File Name Detected : ' + fileName);
-        this.info('New TNGD-CIMB-INBOUND File Name Detected : ' + fileName);
+        console.log('New TNGD-CIMB-INBOUND File  Detected : ' + fileName);
+        this.info('New TNGD-CIMB-INBOUND File  Detected : ' + fileName);
         
 
-    let splitOriginalFileNameArray = fileName.split("_");
-    let dateInOriginalFileName = splitOriginalFileNameArray[3];
-    let sequenceInOriginalFileName = splitOriginalFileNameArray[5];
-     sequenceInOriginalFileName = sequenceInOriginalFileName.split('.')[0];
-    let modifiedFileName ="H2HAPS32577" + dateInOriginalFileName + "0" + sequenceInOriginalFileName+".PGP";
+    // let splitOriginalFileNameArray = fileName.split("_");
+    // let dateInOriginalFileName = splitOriginalFileNameArray[3];
+    // let sequenceInOriginalFileName = splitOriginalFileNameArray[5];
+    //  sequenceInOriginalFileName = sequenceInOriginalFileName.split('.')[0];
+    // let modifiedFileName ="H2HAPS32577" + dateInOriginalFileName + "0" + sequenceInOriginalFileName+".PGP";
 
 
+   
 
+    if(fs.existsSync(this.getValueFromConfigName('TNGD_CIMB_IN_PROCESSED') + fileName)){
+      console.log("File Already Processed :",this.getValueFromConfigName('TNGD_CIMB_IN') + fileName);
 
-        await this.createLog(
+    } 
+    else{
+      it = this.generateFileSequenceNumber(1, 2000, 1);
+      let sequenceObject = await this.getNewSequenceNumber();
+      console.log('Processing New TNGD-CIMB-INBOUND File : ' + fileName);
+       await this.createLog(
           fileName,
           'TNGD',
           'UTMB',
@@ -230,16 +244,19 @@ start_TNGD_CIMB_INBOUND_Watcher(path: string) {
           path + fileName,
           this.getValueFromConfigName('TNGD_CIMB_IN') + fileName,
           'create log error',
-          modifiedFileName
+          sequenceObject.encrypt_file_name
           
         );
-        this.decrypt_TNGD_CIMB_INBOUND(path, fileName, modifiedFileName);
+        this.decrypt_TNGD_CIMB_INBOUND(path, fileName, sequenceObject);
+    }
+
+       
       });
   }
 
 
   ///=====================TNGD-CIMB-IN DECRYPT============================================
-  async decrypt_TNGD_CIMB_INBOUND(path: string, fileName: string, modifiedFileName: string) {
+  async decrypt_TNGD_CIMB_INBOUND(path: string, fileName: string, sequenceObject: any) {
     let certName: string;
     if (isProd) {
       certName = 'PROD-TNGD-CIMB-DECRYPT-KEY';
@@ -250,7 +267,7 @@ start_TNGD_CIMB_INBOUND_Watcher(path: string) {
       certName,
     );
 
-    console.log("Decryption key :"+decryptionPrivateKeyArmored.cert);
+    //console.log("Decryption key :"+decryptionPrivateKeyArmored.cert);
 
     console.log('decrypt_TNGD_CIMB_INBOUND::DECRYPTING FILE :' + fileName);
     this.info('decrypt_TNGD_CIMB_INBOUND::DECRYPTING FILE :' + fileName);
@@ -333,7 +350,7 @@ start_TNGD_CIMB_INBOUND_Watcher(path: string) {
         let moment = moment_tz().tz('Asia/Kuala_Lumpur');
 
         await this.logService.updateLog({
-          original_file_name: fileName,
+          file_name: sequenceObject.encrypt_file_name,  
           from: 'TNGD',
           to: 'UTMB',
           status: 'MOVED',
@@ -359,7 +376,7 @@ start_TNGD_CIMB_INBOUND_Watcher(path: string) {
         let moment = moment_tz().tz('Asia/Kuala_Lumpur');
 
         await this.logService.updateLog({
-          original_file_name: fileName,
+         file_name: sequenceObject.encrypt_file_name,  
           from: 'TNGD',
           to: 'UTMB',
           status: 'FAILED',
@@ -391,9 +408,9 @@ start_TNGD_CIMB_INBOUND_Watcher(path: string) {
       this.getValueFromConfigName('TNGD_CIMB_IN_PROCESSED') + fileName,
     );
 
-    console.log(
-      'data to be decrypted in pgp format :' + dataToBeDecryptedInPGPFormat,
-    );
+    // console.log(
+    //   'data to be decrypted in pgp format :' + dataToBeDecryptedInPGPFormat,
+    // );
 
     const encryptedMessage = await openpgp.readMessage({
       binaryMessage: dataToBeDecryptedInPGPFormat, // parse encrypted bytes
@@ -407,51 +424,48 @@ start_TNGD_CIMB_INBOUND_Watcher(path: string) {
       config: { allowInsecureDecryptionWithSigningKeys: true },
     });
 
-    console.log('decrypted message :' + Buffer.from(decryptedData).toString()); // Uint8Array([0x01, 0x01, 0x01])
+    //console.log('decrypted message :' + Buffer.from(decryptedData).toString()); // Uint8Array([0x01, 0x01, 0x01])
 
     console.log(
       'File decrypted as :' +
-        this.getValueFromConfigName('TNGD_CIMB_IN_PROCESSED') +
-        modifiedFileName.split('.').slice(0, -1).join('.') +
-        '.txt',
+        sequenceObject.current_date_folder +
+       sequenceObject.decrypt_file_name,
     );
 
     this.info(
       'File decrypted as :' +
-        this.getValueFromConfigName('TNGD_CIMB_IN_PROCESSED') +
-        modifiedFileName.split('.').slice(0, -1).join('.') +
-        '.txt',
+        sequenceObject.current_date_folder +
+       sequenceObject.decrypt_file_name
     );
 
     fs.writeFileSync(
-      this.getValueFromConfigName('TNGD_CIMB_IN_PROCESSED') +
-        modifiedFileName.split('.').slice(0, -1).join('.') +
-        '.txt',
+       sequenceObject.current_date_folder +
+        sequenceObject.decrypt_file_name,
       Buffer.from(decryptedData).toString(),
     );
 
     let moment = moment_tz().tz('Asia/Kuala_Lumpur');
 
     await this.logService.updateLog({
-      original_file_name: fileName,
+      file_name: sequenceObject.encrypt_file_name,  
       from: 'TNGD',
       to: 'UTMB',
       status: 'DECRYPTED',
-      description: 'Decrypted The TNGD Input File To TNGD_CIMB_IN_PROCESSED',
-      source_path_with_file_name: path + fileName,
+      description: 'Decrypted The TNGD Input File',
+      source_path_with_file_name: this.getValueFromConfigName('TNGD_CIMB_IN_PROCESSED') + fileName,
       target_path_with_file_name:
-        this.getValueFromConfigName('TNGD_CIMB_IN_PROCESSED') +
-        modifiedFileName.split('.').slice(0, -1).join('.') +
-        '.txt',
+        sequenceObject.current_date_folder +
+        sequenceObject.decrypt_file_name,
       decrypted_date: moment.format('YYYY-MM-DD HH:mm:ss'),
       updated_date: moment.format('YYYY-MM-DD HH:mm:ss'),
     });
 
-    this.encrypt_TNGD_CIMB_INBOUND(
-      modifiedFileName.split('.').slice(0, -1).join('.') + '.txt', modifiedFileName
-    );
+    // this.encrypt_TNGD_CIMB_INBOUND(
+    //   modifiedFileName.split('.').slice(0, -1).join('.') + '.txt', modifiedFileName
+    // );
 
-    
+    this.modify_TNGD_CIMB_INPUT_fileAndEncrypt(sequenceObject.current_date_folder +
+       sequenceObject.decrypt_file_name, sequenceObject);
     return Buffer.from(decryptedData).toString();
   }
 
@@ -460,7 +474,15 @@ start_TNGD_CIMB_INBOUND_Watcher(path: string) {
 
 
 ///========================================TNGD-CIMB-INBOUND ENCRYPTION============================================
-  async encrypt_TNGD_CIMB_INBOUND(fileName: string, encryptedFileName) {
+  async encrypt_TNGD_CIMB_INBOUND(sequenceObject:any) {
+
+       console.log("inside encrypt_TNGD_CIMB_INBOUND...");
+
+       let modifiedDecryptFileNameWithPath =  sequenceObject.current_date_folder + sequenceObject.modified_decrypt_file_name;
+       let encryptFileNameWithPath = sequenceObject.current_date_folder + sequenceObject.encrypt_file_name;
+  
+       console.log("Modified Decrypt File Name With Path: " + modifiedDecryptFileNameWithPath);
+       console.log("Encrypted File Name With Path: " + encryptFileNameWithPath);
         let moment = moment_tz().tz('Asia/Kuala_Lumpur');
 
 let encryptionPublicKeyArmored = `-----BEGIN PGP PUBLIC KEY BLOCK-----
@@ -498,9 +520,16 @@ cLM=
       armoredKey: encryptionPublicKeyArmored,
     });
 
+
+    
+
+
+
     const plainData = fs.readFileSync(
-      this.getValueFromConfigName('TNGD_CIMB_IN_PROCESSED') + fileName,
+      modifiedDecryptFileNameWithPath,
     );
+
+    console.log("Data to be encrypted: ", plainData.toString());
 
     const binaryMessage = await openpgp.createMessage({
       binary: new Uint8Array(plainData),
@@ -513,56 +542,50 @@ cLM=
     });
 
     fs.writeFileSync(
-      this.getValueFromConfigName('TNGD_CIMB_IN_PROCESSED') + encryptedFileName,
+      encryptFileNameWithPath,
       encryptedPGPMessage,
     );
 
     await this.logService.updateLog({
-      file_name:encryptedFileName,  
+      file_name:sequenceObject.encrypt_file_name,  
       from: 'UTMB',
       to: 'CIMB',
       status: 'ENCRYPTED',
       description: 'Encrypted The TNGD Input File',
       source_path_with_file_name:
-        this.getValueFromConfigName('TNGD_CIMB_IN_PROCESSED') +
-        fileName,
+        modifiedDecryptFileNameWithPath,
       target_path_with_file_name:
-        this.getValueFromConfigName('TNGD_CIMB_IN_PROCESSED') + encryptedFileName ,
+        encryptFileNameWithPath ,
       encrypted_date: moment.format('YYYY-MM-DD HH:mm:ss'),
       updated_date: moment.format('YYYY-MM-DD HH:mm:ss'),
     });
 
-    
-
-
-
-    
-   let isMoved =  this.moveFolder(this.getValueFromConfigName('TNGD_CIMB_IN_PROCESSED') + encryptedFileName , this.getValueFromConfigName('TNGD_UTMB_CIMB_IN') + encryptedFileName )
+   let isMoved =  this.moveFolder( encryptFileNameWithPath , this.getValueFromConfigName('TNGD_UTMB_CIMB_IN') + sequenceObject.encrypt_file_name )
 
    try{
     if (isMoved) {
         console.log(
           'Moved Encrypted File To :' +
             this.getValueFromConfigName('TNGD_UTMB_CIMB_IN') +
-            encryptedFileName,
+            sequenceObject.encrypt_file_name,
         );
         this.info(
           'Moved Encrypted File To :' +
             this.getValueFromConfigName('TNGD_UTMB_CIMB_IN') +
-            encryptedFileName,
+            sequenceObject.encrypt_file_name,
         );
 
         let moment = moment_tz().tz('Asia/Kuala_Lumpur');
 
         await this.logService.updateLog({
-          file_name : encryptedFileName,
+          file_name: sequenceObject.encrypt_file_name,
           from: 'TNGD',
           to: 'UTMB',
           status: 'MOVED ENCRYPTED FILE',
           description: 'TNGD Input File Moved To TNGD_UTMB_CIMB_IN After UTMB Encryption',
-          source_path_with_file_name: this.getValueFromConfigName('TNGD_CIMB_IN_PROCESSED') + encryptedFileName,
+          source_path_with_file_name: encryptFileNameWithPath,
           target_path_with_file_name:
-            this.getValueFromConfigName('TNGD_UTMB_CIMB_IN') + encryptedFileName,
+            this.getValueFromConfigName('TNGD_UTMB_CIMB_IN') + sequenceObject.encrypt_file_name,
           moved_date: moment.format('YYYY-MM-DD HH:mm:ss'),
           updated_date: moment.format('YYYY-MM-DD HH:mm:ss'),
         });
@@ -571,25 +594,25 @@ cLM=
         console.log(
           'Failed to move file to :' +
             this.getValueFromConfigName('TNGD_UTMB_CIMB_IN') +
-            encryptedFileName,
+            encryptFileNameWithPath,
         );
         this.info(
           'Failed to move file to :' +
             this.getValueFromConfigName('TNGD_UTMB_CIMB_IN') +
-            encryptedFileName,
+            encryptFileNameWithPath,
         );
 
         let moment = moment_tz().tz('Asia/Kuala_Lumpur');
 
         await this.logService.updateLog({
-          file_name: encryptedFileName,
+          file_name: sequenceObject.encrypt_file_name,
           from: 'TNGD',
           to: 'UTMB',
           status: 'FAILED',
           description: 'FAILED: To Move TNGD Input File To TNGD_UTMB_CIMB_IN After UTMB Encryption',
-          source_path_with_file_name: this.getValueFromConfigName('TNGD_CIMB_IN_PROCESSED') + encryptedFileName,
+          source_path_with_file_name: encryptFileNameWithPath,
           target_path_with_file_name:
-            this.getValueFromConfigName('TNGD_UTMB_CIMB_IN') + encryptedFileName,
+             this.getValueFromConfigName('TNGD_UTMB_CIMB_IN') + sequenceObject.encrypt_file_name,
           failed_date: moment.format('YYYY-MM-DD HH:mm:ss'),
           updated_date: moment.format('YYYY-MM-DD HH:mm:ss'),
         });
@@ -601,12 +624,16 @@ cLM=
    catch(error){
 
     console.log(" Error while loggin of UTMB Encrypted file move :"+error);
+    return;
 
    }
       
 
+   // await this.upload_TNGD_INBOUND_TO_CIMB();
+   // console.log("Encrypted Message :",encryptedPGPMessage)
 
-    console.log("Encrypted Message :",encryptedPGPMessage)
+   console.log("Encrypted Message  Successfully:");
+
 
     return encryptedPGPMessage;
   }
@@ -651,9 +678,12 @@ cLM=
     const client = new Client();
     console.log('New TNGD Inbound Upload File Found to CIMB Inbound :' + localFullPathWithFileName);
     client
-      .connect(config)
+      .connect(config).
+       then(async () => {
+        return client.mkdir(remotePath, false);
+      })
       .then(async () => {
-        console.log('CIMB SFTP Uploading Path :' + remotePath + '/' + fileName);
+        console.log('CIMB SFTP Outbound Uploading Path :' + remotePath + '/' + fileName);
         // this.info('uploading to path :' + remotePath + '/' + fileName);
 
         return await client
@@ -1319,6 +1349,185 @@ getValueFromConfigName(configName: string): string {
   error(message: string): void {
     this.logger.error(message);
   }
+
+///===========================================================================================================
+modify_TNGD_CIMB_INPUT_fileAndEncrypt(fileNameWithPath, sequenceObject:any){
+
+
+  console.log("inside modify_TNGD_CIMB_INPUT_fileAndEncrypt");  
+  const fs = require('fs');
+  const readline = require('readline');
+  
+try {
+    if (!fs.existsSync(fileNameWithPath)) {
+        console.log("Decrypted file does not exist: " + fileNameWithPath)
+        throw new Error('File not found');
+    }
+
+    const fileStream = fs.createReadStream(fileNameWithPath);
+
+    const rl = readline.createInterface({
+        input: fileStream,
+        crlfDelay: Infinity
+    });    
+
+    rl.on('line', (line) => {
+
+        let todaysDate = this.getTodaysDate();
+
+
+        if(!line.startsWith('00')){
+          if(line.startsWith('01')){
+            console.log("todays date :"+this.getTodaysDate());
+            line = line.replace(line.substring(47,55), this.getTodaysDate())
+          }
+
+            fs.appendFileSync(sequenceObject.current_date_folder + sequenceObject.modified_decrypt_file_name, line + '\n', 'utf-8', err => {
+            if (err) {
+                console.log("Error while writing to file :: modify_TNGD_CIMB_INPUT_file : " + err)
+         }  });//appendFile end
+        }
+        
+        
+    });//on line end
+
+    rl.on('close', async () => {
+        let moment = moment_tz().tz('Asia/Kuala_Lumpur');
+        console.log('Finished reading the file :: modify_TNGD_CIMB_INPUT_file');
+        await this.logService.updateLog({
+          file_name: sequenceObject.encrypt_file_name,
+          from: 'TNGD',
+          to: 'UTMB',
+          status: 'MODIFIED',
+          description:
+            'Modified The TNGD Input File Content',
+          source_path_with_file_name: sequenceObject.current_date_folder + sequenceObject.decrypt_file_name ,
+          target_path_with_file_name: sequenceObject.current_date_folder + sequenceObject.modified_decrypt_file_name,
+          modified_date: moment.format('YYYY-MM-DD HH:mm:ss'),
+          updated_date: moment.format('YYYY-MM-DD HH:mm:ss'),
+        });
+        await this.encrypt_TNGD_CIMB_INBOUND(sequenceObject);
+    });
+
+    rl.on('error', async (err) => {
+      let moment = moment_tz().tz('Asia/Kuala_Lumpur');
+      await this.logService.updateLog({
+          file_name: sequenceObject.encrypt_file_name,
+          from: 'TNGD',
+          to: 'UTMB',
+          status: 'FAILED',
+          description:
+            'Failed To Modify The TNGD Input File Content',
+          source_path_with_file_name: sequenceObject.current_date_folder + sequenceObject.decrypt_file_name ,
+          target_path_with_file_name: sequenceObject.current_date_folder + sequenceObject.modified_decrypt_file_name,
+          failed_date: moment.format('YYYY-MM-DD HH:mm:ss'),
+          updated_date: moment.format('YYYY-MM-DD HH:mm:ss'),
+        });
+        console.log(`modify_TNGD_CIMB_INPUT_file::Error reading the file: ${err.message}`);
+    });
+} catch (err) {
+    console.log(`modify_TNGD_CIMB_INPUT_file::Error: ${err.message}`);
+}
+
+
+}
+
+
+getTodaysDate() {
+    var d = new Date(),
+      month = '' + (d.getMonth() + 1),
+      day = '' + d.getDate(),
+      year = d.getFullYear();
+
+    if (month.length < 2) month = '0' + month;
+    if (day.length < 2) day = '0' + day;
+let folderName =  [day,month,year ].join('');
+
+return folderName;
+  }
+
+
+
+  getTodaysDateYYYYMMDD() {
+    var d = new Date(),
+      month = '' + (d.getMonth() + 1),
+      day = '' + d.getDate(),
+      year = d.getFullYear();
+
+    if (month.length < 2) month = '0' + month;
+    if (day.length < 2) day = '0' + day;
+let folderName =  [year,month,day,, ].join('');
+
+return folderName;
+  }
+
+
+  generateFileSequenceNumber(start = 1, end = 2000, step = 1) {
+      let nextIndex = start;
+      let iterationCount = 0;
+
+      const rangeIterator = {
+      next() {
+          let result;
+          if (nextIndex < end) {
+              result = { value: nextIndex, done: false };
+              nextIndex += step;
+              iterationCount++;
+             return result;
+          }
+          return { value: iterationCount, done: true };
+      },
+     };
+  return rangeIterator;
+}
+
+
+async getNewSequenceNumber()  {
+
+  let currentDateFolder = this.getValueFromConfigName('TNGD_CIMB_IN_PROCESSED') + this.getTodaysDateYYYYMMDD() + '/';
+
+  if (!fs.existsSync(currentDateFolder)){
+    fs.mkdirSync(currentDateFolder);
+    it = this.generateFileSequenceNumber(1, 2000, 1);
+    console.log('Folder Created Successfully.');   
+  }
+
+  let sequenceNumber = it.next().value;
+
+      let str = "" + sequenceNumber
+      let pad = "000"
+      let finalSequenceNumber = pad.substring(0, pad.length - str.length) + str;
+
+       let decryptedFileName = 'H2HAPS32577'+this.getTodaysDateYYYYMMDD()+finalSequenceNumber+'.txt'
+
+      while(fs.existsSync(currentDateFolder + decryptedFileName)){
+
+        console.log("Sequence File exist :", decryptedFileName);
+        sequenceNumber = it.next().value;
+
+        str = "" + sequenceNumber
+        finalSequenceNumber = pad.substring(0, pad.length - str.length) + str;
+        decryptedFileName = 'H2HAPS32577'+this.getTodaysDateYYYYMMDD()+finalSequenceNumber+'.txt' 
+      }
+
+      let sequenceObject = {
+        sequence_number: sequenceNumber,
+        modified_sequence_number: finalSequenceNumber,
+        decrypt_file_name : 'H2HAPS32577'+this.getTodaysDateYYYYMMDD()+finalSequenceNumber+'.txt',
+        modified_decrypt_file_name: 'H2HAPS32577'+this.getTodaysDateYYYYMMDD()+finalSequenceNumber+'_modified.txt',
+        encrypt_file_name: 'H2HAPS32577'+this.getTodaysDateYYYYMMDD()+finalSequenceNumber+'.PGP',
+        current_date_folder: currentDateFolder
+      };
+
+      console.log("Sequence Object : " + sequenceObject);
+
+      return sequenceObject;
+}
+
+
+
+
+///===========================================================================================================
 
 }
 
