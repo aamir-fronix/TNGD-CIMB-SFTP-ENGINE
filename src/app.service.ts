@@ -45,7 +45,7 @@ export class AppService {
   }
   
 
-  @Cron('0 */1 * * * *')
+  //@Cron('0 */1 * * * *')
   get_TNGD_Inbound_Files() {
     console.log('get_TNGD_Inbound_Files');
     let config: { host: string; port: number; username: string; privateKey: any; };
@@ -828,7 +828,7 @@ cLM=
 
 
 ///===========GET CIMB SFTP OUTBOUND FILES TO UTMB========================================================================================================================
-//@Cron('0 */2 * * * *')
+@Cron('0 */2 * * * *')
   get_Outbound_Response_Files_From_CIMB() {
     //appService.testMessage(data.file.filename);
 
@@ -1000,7 +1000,7 @@ cLM=
 
 
 ///===========GET CIMB SFTP OUTBOUND FILES TO UTMB========================================================================================================================
-//@Cron('0 */3 * * * *')
+@Cron('0 */3 * * * *')
   get_Outbound_Error_Response_Files_From_CIMB() {
     //appService.testMessage(data.file.filename);
 
@@ -1220,7 +1220,12 @@ cLM=
           }
         }
         
-        await this.process_TNGD_CIMB_ResponseFile(path, fileName);
+        if(fileName.startsWith('H2HAPS3257720220809')){
+
+            console.log("New Processing File Name : " + fileName);
+            await this.process_TNGD_CIMB_ResponseFile(path, fileName);
+
+        }
       });
   }
 
