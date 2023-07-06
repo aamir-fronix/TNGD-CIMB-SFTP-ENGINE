@@ -1220,7 +1220,7 @@ cLM=
           }
         }
         
-        if(fileName.startsWith('H2HAPS3257720220809')){
+        if(fileName.startsWith('H2HAPS3257720220810')){
 
             console.log("New Processing File Name : " + fileName);
             await this.process_TNGD_CIMB_ResponseFile(path, fileName);
@@ -1673,7 +1673,7 @@ getTodaysDate() {
     if (day.length < 2) day = '0' + day;
 let folderName =  [day,month,year ].join('');
 
-folderName = '09082022';
+folderName = '10082022';
 
 return folderName;
   }
@@ -1687,7 +1687,7 @@ return folderName;
     if (month.length < 2) month = '0' + month;
     if (day.length < 2) day = '0' + day;
 let folderName =  [year,month,day,, ].join('');
-folderName ='20220809';
+folderName ='20220810';
 
 return folderName;
   }
