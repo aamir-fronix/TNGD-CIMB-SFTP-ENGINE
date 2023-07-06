@@ -45,7 +45,7 @@ export class AppService {
   }
   
 
-  //@Cron('0 */1 * * * *')
+  @Cron('0 */1 * * * *')
   get_TNGD_Inbound_Files() {
     console.log('get_TNGD_Inbound_Files');
     let config: { host: string; port: number; username: string; privateKey: any; };
@@ -1249,16 +1249,16 @@ async process_TNGD_CIMB_ResponseFile(path: string, fileName: string) {
     }
 
     if (fileExtension.toUpperCase() === 'pgp'.toUpperCase()) {
-      let decryptedData = await this.decrypt_TNGD_CIMB_RESPONSE_file(
+     let decryptedData = await this.decrypt_TNGD_CIMB_RESPONSE_file(
         this.getValueFromConfigName('CIMB-TNGD-H2H-RESPONSE'),
         this.getValueFromConfigName('CIMB-TNGD-H2H-RESPONSE-DECRYPTED'), 
         fileName,);
-      // let assets = this.logService.updateDownloadStatusLog(
-      //   fileName.substring(0, 24) + '.pgp',
-      //   fileName,
-      //   fileType,
-      //   decryptedData,
-      // );
+      let assets = this.logService.updateDownloadStatusLog(
+        fileName,
+        fileName,
+        fileType,
+        decryptedData,
+      );
     } else {
       console.log('Found Non PGP TNGD CIMB Response File :' + fileName);
       this.info('Found Non PGP TNGD CIMB Response File :' + fileName);

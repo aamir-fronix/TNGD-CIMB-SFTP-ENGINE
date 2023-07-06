@@ -155,59 +155,28 @@ export class LogsService {
       console.log(
         'updateDownloadStatusLog called==================================',
       );
-      console.log('originalFileName : ' + originalFileName);
       console.log('fileName : ' + fileName);
       console.log('fileType : ' + fileType);
 
       let assets: any;
       let moment = moment_tz().tz('Asia/Kuala_Lumpur');
 
-      if (fileType === 'RCVD') {
+    
+      if (fileType === 'txt') {
         // eslint-disable-next-line prefer-const
         assets = await this.logsEntity.findOneAndUpdate(
           {
-            file_name: originalFileName,
-            RCVD_file_downloaded: false,
+            file_name: originalFileName.split('.')[0]+'.PGP',
+            H2H_response_file_downloaded: false,
             active: true,
           },
           {
-            RCVD_file_name: fileName,
-            RCVD_file_downloaded: true,
-            RCVD_file_downloaded_date: moment.format('YYYY-MM-DD HH:mm:ss'),
+            H2H_response_file_name: fileName,
+            H2H_response_file_downloaded: true,
+            H2H_response_file_downloaded_date: moment.format('YYYY-MM-DD HH:mm:ss'),
             updated_date: moment.format('YYYY-MM-DD HH:mm:ss'),
             status: 'DOWNLOADED',
-            description: 'Downloaded RCVD file from CIMB',
-            from: 'CIMB',
-            to: 'UTMB',
-          },
-          {
-            returnOriginal: false,
-          },
-        );
-        this.sendEmailNotificationToTNG(
-          'Received RCVD File',
-          fileName,
-          assets.created_date,
-          assets.RCVD_file_downloaded_date,
-          'Success',
-        );
-      }
-
-      if (fileType === 'ACSP') {
-        // eslint-disable-next-line prefer-const
-        assets = await this.logsEntity.findOneAndUpdate(
-          {
-            file_name: originalFileName,
-            ACSP_file_downloaded: false,
-            active: true,
-          },
-          {
-            ACSP_file_name: fileName,
-            ACSP_file_downloaded: true,
-            ACSP_file_downloaded_date: moment.format('YYYY-MM-DD HH:mm:ss'),
-            updated_date: moment.format('YYYY-MM-DD HH:mm:ss'),
-            status: 'DOWNLOADED',
-            description: 'Downloaded ACSP file from CIMB',
+            description: 'Downloaded Response File From CIMB',
             from: 'CIMB',
             to: 'UTMB',
           },
@@ -217,83 +186,20 @@ export class LogsService {
         );
 
         this.sendEmailNotificationToTNG(
-          'Received ACSP File',
-          fileName,
+          'Received Response File',
+          assets.original_file_name,
           assets.created_date,
-          assets.ACSP_file_downloaded_date,
-          'Success',
-        );
-      }
-
-      if (fileType === 'RJCT') {
-        // eslint-disable-next-line prefer-const
-        assets = await this.logsEntity.findOneAndUpdate(
-          {
-            file_name: originalFileName,
-            RJCT_file_downloaded: false,
-            active: true,
-          },
-          {
-            RJCT_file_name: fileName,
-            RJCT_file_downloaded: true,
-            RJCT_file_downloaded_date: moment.format('YYYY-MM-DD HH:mm:ss'),
-            updated_date: moment.format('YYYY-MM-DD HH:mm:ss'),
-            status: 'DOWNLOADED',
-            description: 'Downloaded RJCT file from CIMB',
-            from: 'CIMB',
-            to: 'UTMB',
-          },
-          {
-            returnOriginal: false,
-          },
-        );
-        this.sendEmailNotificationToTNG(
-          'Received RJCT File',
-          fileName,
-          assets.created_date,
-          assets.RJCT_file_downloaded_date,
-          'Failed',
-          decryptedData,
-        );
-      }
-
-      if (fileType === 'ACTC') {
-        // eslint-disable-next-line prefer-const
-        assets = await this.logsEntity.findOneAndUpdate(
-          {
-            file_name: originalFileName,
-            ACTC_file_downloaded: false,
-            active: true,
-          },
-          {
-            ACTC_file_name: fileName,
-            ACTC_file_downloaded: true,
-            ACTC_file_downloaded_date: moment.format('YYYY-MM-DD HH:mm:ss'),
-            updated_date: moment.format('YYYY-MM-DD HH:mm:ss'),
-            status: 'DOWNLOADED',
-            description: 'Downloaded ACTC file from CIMB',
-            from: 'CIMB',
-            to: 'UTMB',
-          },
-          {
-            returnOriginal: false,
-          },
-        );
-
-        this.sendEmailNotificationToTNG(
-          'Received ACTC File',
-          fileName,
-          assets.created_date,
-          assets.ACTC_file_downloaded_date,
+          assets.H2H_response_file_downloaded_date,
           'Success',
         );
       }
 
       if (fileType === 'ERR') {
+
         // eslint-disable-next-line prefer-const
         assets = await this.logsEntity.findOneAndUpdate(
           {
-            file_name: originalFileName,
+            file_name: originalFileName.split('.')[0]+'.PGP',
             ERROR_file_downloaded: false,
             active: true,
           },
@@ -303,7 +209,7 @@ export class LogsService {
             ERROR_file_downloaded_date: moment.format('YYYY-MM-DD HH:mm:ss'),
             updated_date: moment.format('YYYY-MM-DD HH:mm:ss'),
             status: 'DOWNLOADED',
-            description: 'Downloaded ERR file from CIMB',
+            description: 'Downloaded ERR Response File From CIMB',
             from: 'CIMB',
             to: 'UTMB',
           },
@@ -313,8 +219,8 @@ export class LogsService {
         );
 
         this.sendEmailNotificationToTNG(
-          'Received ERR File',
-          fileName,
+          'Received ERR Response File',
+          assets.original_file_name.split('.')[0]+'.ERR.pgp',
           assets.created_date,
           assets.ERROR_file_downloaded_date,
           'Failed',
