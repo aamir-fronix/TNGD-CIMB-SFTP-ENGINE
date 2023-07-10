@@ -1215,17 +1215,17 @@ cLM=
           let uploadedOriginalFileName = originalFileNameWithoutExtension + '.' + fileName.split('.')[1]+'.pgp';
 
           if(fs.existsSync(this.getValueFromConfigName('CIMB-TNGD-H2H-RESPONSE-UPLOADED')+uploadedOriginalFileName)){
-            console.log("STNGD H2H Response File Already Decrypted And Uploaded :"+this.getValueFromConfigName('CIMB-TNGD-H2H-RESPONSE-UPLOADED')+uploadedOriginalFileName);
+            console.log("TNGD H2H Response File Already Decrypted And Uploaded :"+this.getValueFromConfigName('CIMB-TNGD-H2H-RESPONSE-UPLOADED')+uploadedOriginalFileName);
             return;
           }
         }
         
-        if(fileName.startsWith('H2HAPS3257720220810')){
+        //if(fileName.startsWith('H2HAPS3257720220810')){
 
-            console.log("New Processing File Name : " + fileName);
+            console.log("Processing New Response File : " + fileName);
             await this.process_TNGD_CIMB_ResponseFile(path, fileName);
 
-        }
+        //}
       });
   }
 
