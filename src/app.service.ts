@@ -706,14 +706,14 @@ cLM=
             });
 
             this.info('SFTP Upload To CIMB Inbound +' + JSON.stringify(response));
-            // this.mailService.sendUploadNotification(
-            //   'TNG Input File : ' + fileName.replace('.xml', '') + ' Uploaded',
-            //   fileName.replace('.xml', ''),
-            //   moment.format('YYYY-MM-DD HH:mm:ss'),
-            //   'TNG Input File : ' +
-            //     fileName.replace('.xml', '') +
-            //     ' Has Been Uploaded To CIMB',
-            // );
+            this.mailService.sendUploadNotification(
+              'TNGD Input File : ' + fileName + ' Uploaded',
+              fileName,
+              moment.format('YYYY-MM-DD HH:mm:ss'),
+              'TNGD Input File : ' +
+                fileName +
+                ' Has Been Uploaded To CIMB',
+            );
           })
           .catch(async (err) => {
             console.log('CIMB Inbound SFTP Upload Error :' + JSON.stringify(err));
