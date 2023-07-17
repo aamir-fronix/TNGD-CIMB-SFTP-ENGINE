@@ -21,6 +21,26 @@ const fs = require('fs');
 const isProd = false;
 let it: any;
 
+let UAT_DATE_OBJECTS = [
+  {
+    currentDate:'20230717',
+    uatDateYYYYMMDD:'20220817',
+    uatDateDDMMYYYY:'17082022'
+
+  },
+  {
+    currentDate:'20230718',
+    uatDateYYYYMMDD:'20220818',
+    uatDateDDMMYYYY:'18082022'
+  },
+  {
+    currentDate:'20230719',
+    uatDateYYYYMMDD:'20220819',
+    uatDateDDMMYYYY:'19082022'
+
+  }
+]
+
 @Injectable()
 export class AppService {
 
@@ -1673,7 +1693,9 @@ getTodaysDate() {
     if (day.length < 2) day = '0' + day;
 let folderName =  [day,month,year ].join('');
 
-folderName = '10082022';
+
+
+folderName = this.getCurrent_UAT_DATE_OBJECT([year,month,day].join('')).uatDateDDMMYYYY;
 
 return folderName;
   }
@@ -1686,8 +1708,8 @@ return folderName;
 
     if (month.length < 2) month = '0' + month;
     if (day.length < 2) day = '0' + day;
-let folderName =  [year,month,day,, ].join('');
-folderName ='20220810';
+let folderName =  [year,month,day].join('');
+folderName = this.getCurrent_UAT_DATE_OBJECT([year,month,day].join('')).uatDateYYYYMMDD;
 
 return folderName;
   }
@@ -1755,6 +1777,17 @@ async getNewSequenceNumber()  {
       console.log("Sequence Object : " + sequenceObject);
 
       return sequenceObject;
+}
+
+
+getCurrent_UAT_DATE_OBJECT(currentDate){
+  for (let i = 0; i < UAT_DATE_OBJECTS.length; i++) {
+    if(currentDate == UAT_DATE_OBJECTS[i].currentDate){
+       return UAT_DATE_OBJECTS[i];
+    }
+  }
+
+  return null;
 }
 
 
