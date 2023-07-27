@@ -358,7 +358,7 @@ export class AppService {
         .connect(config)
         .then(async () => {
           return await client
-            .list('/UTMB/SBX/REQ_FILE/CIMB')
+            .list('/UTMB/SIT/REQ_FILE/CIMB')
             .then((response: any[]) => {
               response.forEach(async (file: { name: string; }) => {
                 console.log('TNGD-CIMB Input File Name : ' + file.name);
@@ -414,7 +414,7 @@ export class AppService {
     const Client = require('ssh2-sftp-client');
     const TNGD_CIMB_IN = this.getValueFromConfigName('TNGD_CIMB_IN');
     const dst = fs.createWriteStream(TNGD_CIMB_IN + fileName);
-    const remotePath = '/UTMB/SBX/REQ_FILE/CIMB/' + fileName;
+    const remotePath = '/UTMB/SIT/REQ_FILE/CIMB/' + fileName;
 
     let config: { host: string; port: number; username: string; privateKey: any; };
 
@@ -1719,7 +1719,7 @@ kQ2SkCl+7vrwOW7/0vX6xY81bFcFJN7vnIFwEHfk7e7JwjA7FPA+ufnu6675rJ10dXp+sqr0vJsZ
     });
 
     let todaysDate = this.formatDate(new Date());
-    let ftpLocation = '/UTMB/SBX/RES_FILE/CIMB/';
+    let ftpLocation = '/UTMB/SIT/RES_FILE/CIMB/';
     console.log("Response File Encrypted Adnd Ready To Upload to TNGD");
 
     if(fs.existsSync(this.getValueFromConfigName('CIMB-TNGD-H2H-RESPONSE-UPLOADED')+fileName)){
