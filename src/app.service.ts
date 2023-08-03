@@ -1173,6 +1173,9 @@ cLM=
                          console.log("STNGD H2H Response File Already Downloaded, Decrypted And Uploaded :"+uploadedOriginalFileName);
                          downloadStatus = true;
                      }
+                     else{
+                      downloadStatus = false;
+                     }
 
                   }
                   
