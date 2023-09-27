@@ -18,7 +18,7 @@ let BASE_PATH = '';
 
 const openpgp = require('openpgp');
 const fs = require('fs');
-const isProd = false;
+const isProd = true;
 let it: any;
 
 
@@ -324,7 +324,7 @@ export class AppService {
   }
   
 
-  @Cron('0 */1 * * * *')
+ // @Cron('0 */1 * * * *')
   get_TNGD_Inbound_Files() {
     console.log('get_TNGD_Inbound_Files');
     let config: { host: string; port: number; username: string; privateKey: any; };
@@ -335,9 +335,9 @@ export class AppService {
 
     if (isProd) {
       config = {
-        host: '47.254.201.24',
+        host: '47.254.216.47',
         port: 2222,
-        username: 'UTMB_user_sbx',
+        username: 'UTMB_user_prod',
         privateKey: fs.readFileSync(SSH_KEY),
       };
     } else {
@@ -352,13 +352,14 @@ export class AppService {
     const client = new Client();
     const TNGD_CIMB_IN = this.getValueFromConfigName('TNGD_CIMB_IN');
     console.log('TNGD_CIMB_IN PATH : ' + TNGD_CIMB_IN);
+    const TNGD_SFTP_INBOUND_PATH = this.getValueFromConfigName('TNGD-SFTP-INBOUND-PATH');
 
     try {
       client
         .connect(config)
         .then(async () => {
           return await client
-            .list('/UTMB/SIT/REQ_FILE/CIMB')
+            .list(TNGD_SFTP_INBOUND_PATH)
             .then((response: any[]) => {
               response.forEach(async (file: { name: string; }) => {
                 console.log('TNGD-CIMB Input File Name : ' + file.name);
@@ -414,15 +415,17 @@ export class AppService {
     const Client = require('ssh2-sftp-client');
     const TNGD_CIMB_IN = this.getValueFromConfigName('TNGD_CIMB_IN');
     const dst = fs.createWriteStream(TNGD_CIMB_IN + fileName);
-    const remotePath = '/UTMB/SIT/REQ_FILE/CIMB/' + fileName;
+    const TNGD_SFTP_INBOUND_PATH = this.getValueFromConfigName('TNGD-SFTP-INBOUND-PATH');
+
+    const remotePath = TNGD_SFTP_INBOUND_PATH +'/' + fileName;
 
     let config: { host: string; port: number; username: string; privateKey: any; };
 
     if (isProd) {
       config = {
-        host: '47.254.201.24',
+        host: '47.254.216.47',
         port: 2222,
-        username: 'UTMB_user_sbx',
+        username: 'UTMB_user_prod',
         privateKey: fs.readFileSync(SSH_KEY),
       };
     } else {
@@ -542,9 +545,119 @@ start_TNGD_CIMB_INBOUND_Watcher(path: string) {
     } else {
       certName = 'UAT-TNGD-CIMB-DECRYPT-KEY';
     }
-    const decryptionPrivateKeyArmored = await this.certsService.getCertByName(
-      certName,
-    );
+    // const decryptionPrivateKeyArmored = await this.certsService.getCertByName(
+    //   certName,
+    // );
+
+
+     let decryptionPrivateKeyArmored=`-----BEGIN PGP PRIVATE KEY BLOCK-----
+
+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
+ydd9AXXOAUnzPlyi4g+m2tsJpQ==
+=BbWq
+-----END PGP PRIVATE KEY BLOCK-----`;
 
     //console.log("Decryption key :"+decryptionPrivateKeyArmored.cert);
 
@@ -555,7 +668,7 @@ start_TNGD_CIMB_INBOUND_Watcher(path: string) {
 
     const decryptionKey = await openpgp.decryptKey({
       privateKey: await openpgp.readPrivateKey({
-        armoredKey: decryptionPrivateKeyArmored.cert,
+        armoredKey: decryptionPrivateKeyArmored,
       }),
       passphrase,
     });
@@ -760,37 +873,40 @@ start_TNGD_CIMB_INBOUND_Watcher(path: string) {
        console.log("Encrypted File Name With Path: " + encryptFileNameWithPath);
         let moment = moment_tz().tz('Asia/Kuala_Lumpur');
 
+
+
 let encryptionPublicKeyArmored = `-----BEGIN PGP PUBLIC KEY BLOCK-----
 Version: GnuPG v2.0.22 (GNU/Linux)
 
-mQENBF7V8ZgBCAC/6qZ1NVzCdztnucmWx2Dj0iYGZkUQUoLnifWwzbMsMCNiMnjv
-U90g/3ybN2YLOYaIX3G8tlm/m2Zid+OIwHVRT8iRrb53fOcl9gzEAQ/CAWTCsuyJ
-mb6zznbxoweFVbFueeNkUK5+rYkslwy2vacdsiI51s1MXRVavMHLTtC2bDbw/t/j
-91FqW7dlHFjO/vXq0wvYB6fqt5E6dTBOj3D6B+zQT6qQL02KXG+3eHOnlMTt56cA
-vyNaNR3bUK4zGMIwcbo/cu7NP7dK0f2Vo7dyaJj+Oc7/g95jq9hEJHpKAzERmito
-QmjQtHzfcbhu53L+MOUreyfw0iMCcouqayO1ABEBAAG0MmNpbWJzZmd1YXQgKENJ
-TUJTRkdVQVQgS0VZKSA8ZXNiX3N1cHBvcnRAY2ltYi5jb20+iQE5BBMBAgAjBQJe
-1fGYAhsDBwsJCAcDAgEGFQgCCQoLBBYCAwECHgECF4AACgkQ0cKEcL5TK0mtuQgA
-veUQZscKcVm4mB0W2MTXoHEohRlK5KKCBQOU/b0JONmr/FaZ0gCf/WcFzJYCsSHO
-AfkbTEvAMlRdAI+dVSvfVDWP2UKUfBeQewYvdlKcPhff3MST5hzFiQynNLZfiJKf
-R9ATa2nMJczp4KPxnYmoaldJZ77kuOsQpYKL+bh7zWXtS+lC17sqTh+PgfuYNl14
-L4q5itq3l6SjbV10rNWBszOxGUvdr7IpYo/wjMaI/XjqlQuYrfiGialSqKzi62tW
-dtuRVynvaZC24tK2KsgIbDXz+dFZcWuWBxsO6GZNovWwbDS9JNegtzdGs/cqniqn
-lqpOrg6gdeLn5934UBgrurkBDQRe1fGYAQgAt8cJLCjJHLCPIjHa0GxTwgW0OVCg
-OF2KPRyJ4d5CVhJax7knAkut9qSg5a0uNOlZkiYDEeMq+EagV/kpSmqNQKPrhl6G
-6GZDQHA1I5SHbBXWAAMsvXwdk++DX8rZVl3D9/z+MTKhNo9s3tRZxkszbZt+bFqx
-fxYtbdXYD4sHEzWjFFgXaGgB+i0PTS5l5Ven8XDOFowkSUw0wCVdf6/1vw+32Cub
-2BvyOCMKgyBmgwu86KJ2TfcAPf+bhqo+ATjcpIHif3Ax6QILFRnYDcKUoWDW4+6S
-5TxBSHARyPSN2ALe6uHXHJ1W3v3LuJtXXw85B5Yt42j2Aq+F6FDqm7nIeQARAQAB
-iQEfBBgBAgAJBQJe1fGYAhsMAAoJENHChHC+UytJ0pUH/3iIwsz8YcasNGV2Suz3
-JWu0VVNRfQ9CznxHWh0TgiiACPS4U343Od2q6TUKUyeRB6HKxhvclReYfICB8sqK
-drsB/UKGAfarsCwWEUpwqRLa3T1uXCy2uHKSki0rf/tdsb7eR40vTq/6CI57Mlrp
-jA9hbMi0BGPlNijI2YLHLcFfNXy4haxAcYnQmm4Io47ObwxlOLkjt+uFpNrBPZzS
-lKA8PEl/C+w8UhFSNAhHFZ6rWXy3fSEeqSIReW85PdTtUKTWZZq30E/tUCMEr9Om
-rT4qEy+ZYxeZLfsngCyrVpjfIkRR2DF+drsi/S4N22rgdl7sz/cOWvG+y8Y1EOVE
-cLM=
-=tot2
------END PGP PUBLIC KEY BLOCK-----`;
+mQENBF7rC0UBCADmJhoT5ubiVGhC4t+5agU8FdHshTSkFz7C3L3AuPxy6Iq6GkYp
+m3jcVjYbQeN+8+Ijrli+YZxkzlIGpMYjrB7xdMC7IRaVFH/pTMzTFDEWcV2iHnXy
+izJEMpRsNb8qYB32WlNVVZibRABNGwbseMyOwt76xBZgWSMYpY2BBNmv4Ld1DmkI
+hnuICjVbAazyAOf7UdcnCATQek74+ZR7ESMkPTHHUriZDYRENxIPPBu33p/aivYt
+BJl+ZbpEX8Y7qo75yZvL8xDQJ4XjSdQbjnOJU5hqcF2awAwLdHJU9k8bNNQHdaZv
+FEGGHkADMhDPox9cZx1XIHet3ZocC5oDlOcVABEBAAG0PmNpbWJzZmdjb21tb24g
+KGNpbWJzZmdjb21tb24gcGdwIGtleSkgPGVzYi5teXN1cHBvcnRAY2ltYi5jb20+
+iQE5BBMBAgAjBQJe6wtFAhsDBwsJCAcDAgEGFQgCCQoLBBYCAwECHgECF4AACgkQ
+i+22Kha4bNBSMQf/STeYBzRZYD+GCYZ5fYrwws5Gkq1Da+EfZof0dkHQg4mp2xgL
+8TMsJon0kvV022YVmx+rAPYiRNOZFOTD6C7ttVDdD2J31ju2kKYgtSpN6FsTmE2P
+piSY7MskB3LNt5yAstZ+DN3eRfMQeyKeKvzQIyx6Jp7myXpwZJHQBOyvdnbNC+qd
+lgPxNloV6aP5y3h2N5HhkGXIYEXNEx0/K5UIDdgjHF4co2nvC++ezn/vaibbZjFc
+G/ET8PmRceF+9MhXLvCpE2e0PINvSCJHLE6mXjFPERBnmbmGbTSLeoQafldEPrVB
+1plztbR0l5p1aFyI/uNYpdRrkw+tJ2SBnkNfxrkBDQRe6wtFAQgAmx46GtyRRi71
++OXV+Ev7949AgQ6Zxsy7ASyhzJazOuaKjPAamh/vNlbGiy3BHdIBRnhDSDLoe7P8
+tczlPFHW1MRCzEEPdw/ysgO/u6faLWnH3mKEL0w/ZQLicnTV4Stv/Yu/bNBvFbzN
+V9GT2fVAPFSNN7AZTPjcggY8GW6D8dZIvLoFinQfwpalocmiAR5a2/mast2YFZM5
+4yG77eWs+EDRzU6lFqLy88uajelE0i19W1DzKpFVX1+u+efu/D9aqbFpDmvwUB/J
+lnOmMmbDOjCm7aC+gsU2iUtB3y6Nht1PToMf0vhrbpSg1dCtStX+Ud4YRU5Yc+z+
+gdgJWbP2SwARAQABiQEfBBgBAgAJBQJe6wtFAhsMAAoJEIvttioWuGzQtsEH/jhi
+PzaQJgxRShoep1ia2fR4x6t2W5THCK0yX30mIEt+BJqP90WMA0iN6qDL7lil/s8W
+wXquDMXmwTBn/CNZCxUnCPcgCS7oGvbbhmDuH/cTJDasCVA+1QZtpi4tDHTvSRkN
+j+5BT/Dq4pqwkhT6f89Uo8Ya3mJOL2s9QQ6QbT2hriE1BC5+AaV7mRKyvxoGOjQ8
+v7Hsd5xGAcynTrSBh5Jzby3Ykf4ezWwNwlkKmPjQYLwvIZkQ+IqbT1EMlcIkilzB
+0wQhoV/UO/VSCYALBLb7EYye/TmEqJcx0fdrf82eX6ez8+2duSjCAjwKKLkAhIkl
+XDnp/oiFXH6O/e/eY7w=
+=9ZTY
+-----END PGP PUBLIC KEY BLOCK-----
+`;
     const encryptionKey = await openpgp.readKey({
       armoredKey: encryptionPublicKeyArmored,
     });
@@ -863,7 +979,7 @@ cLM=
           moved_date: moment.format('YYYY-MM-DD HH:mm:ss'),
           updated_date: moment.format('YYYY-MM-DD HH:mm:ss'),
         });
-        this.upload_TNGD_INBOUND_TO_CIMB(this.getValueFromConfigName('TNGD_UTMB_CIMB_IN') + sequenceObject.encrypt_file_name, sequenceObject);
+        //this.upload_TNGD_INBOUND_TO_CIMB(this.getValueFromConfigName('TNGD_UTMB_CIMB_IN') + sequenceObject.encrypt_file_name, sequenceObject);
       } else {
         console.log(
           'Failed to move file to :' +
@@ -1577,15 +1693,123 @@ async decrypt_TNGD_CIMB_RESPONSE_file(path: string, decryptPath, fileName: strin
       certName = 'UAT-TNGD-CIMB-DECRYPT-KEY';
     }
 
-      const decryptionPrivateKeyArmored = await this.certsService.getCertByName(
-        certName,
-      );
+      // const decryptionPrivateKeyArmored = await this.certsService.getCertByName(
+      //   certName,
+      // );
 
+    let decryptionPrivateKeyArmored=`-----BEGIN PGP PRIVATE KEY BLOCK-----
+
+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
+ydd9AXXOAUnzPlyi4g+m2tsJpQ==
+=BbWq
+-----END PGP PRIVATE KEY BLOCK-----`;
       const passphrase = 'Kritya@123_';
 
       const decryptionKey = await openpgp.decryptKey({
         privateKey: await openpgp.readPrivateKey({
-          armoredKey: decryptionPrivateKeyArmored.cert,
+          armoredKey: decryptionPrivateKeyArmored,
         }),
         passphrase,
       });
@@ -1668,18 +1892,18 @@ async decrypt_TNGD_CIMB_RESPONSE_file(path: string, decryptPath, fileName: strin
 
 
     //THIS IS TNGD UAT ENCRYPTION KEY TO SEND CIMB RESPONSE FILE TO TNGD
-    let encryptionPublicKeyArmored = `-----BEGIN PGP PUBLIC KEY BLOCK-----
+let encryptionPublicKeyArmored =`-----BEGIN PGP PUBLIC KEY BLOCK-----
 
-mQENBGQmhGMBCACPcWVY8l0qT5EPA+AEJDx+nuHbFGcKHlrDOV9HHScinub8EwijvQV9J9G+uo5S
-VUIFt+wgWOS9OrjX7RYWr98kbceOvUhfSO0ufdOtlFZvGZ9DWY9kMAq4l4kFk5RCK2OMq2l277ut
-hHvEUDnUdWZT7s/xQzD2y2MV4urvho+WWY2xCFcWjvXv3owkqpMbO1v6+d/9bzMMufZvhpbaH6d9
-oDLDclPxE10kpTH6ntGYSls4IadESv/VjZ54kjYIWF4tH8WVpNb5IkNoXquBNNQmFdB49ELWs1+g
-ucZGAHHV218qHLB1XGdoet1h2VOSYVsBTmN2HS9h+sCA6yA7pycBABEBAAG0AIkBHAQQAQIABgUC
-ZCaEYwAKCRCWclZbuUdoua04B/907wzkDbSO3C6By5e2iPbR2jYqkaTgyg4A6YZn68hF5fMd+Owg
-qcJu7a4RCtqyN73qNA1BSLhcUptJ8jE4f4jQei+9OQiZFQlZfBzcArUhPTBH6HkeMu2tBAXIxjof
-zK1gFgbJvlrKXYE7jNX49tgTIDLTvGzyBVyN8ZlzvsGtOBFnc3dk852/R1+G1DSW83eIBLSq5olV
-kQ2SkCl+7vrwOW7/0vX6xY81bFcFJN7vnIFwEHfk7e7JwjA7FPA+ufnu6675rJ10dXp+sqr0vJsZ
-9x1x0qVm5jOvgh/dleDNWrBgdwEi9qmICBlqDeqX+JWjmHVML1QetUJCGr3LgLXW
+mQENBGRh3QwBCACtDGS+8xNPEO615fTmYEUmbcXSSj9BijWUMsoTeZIVmkGyta+q/woEJao4fFgN
+MwSrc3aaNuFxH6KefXIFx3se9XARdMteD8uBxiOoiPvvKRCGQ+VzZVimtBHRJK+YRZdOkv51rDrR
+EQUu0yWzf1a0++3+8X9+UW8Mf1rc/jLNuCm65cmdtPX0HfHvpfrToDIJ8bPfIGuE4SgwjN43MK52
+Y4tPeacUFofpz4+MDSKgBiyPTBC+MY60RhodT5mVJPHaUcg26FGxPZhCISRdtYkc7rHc90FV5oOx
+VNT89g1nubhsLMRA+r0ONd14dejzga1X1+67+GcSENmanwNBG2ADABEBAAG0AIkBHAQQAQIABgUC
+ZGHdDAAKCRBY62RfgtJHy1J+CACS4KsCAM8FMkczhUeyvZSabOm8Y9JZE0ZBGaaUT+DEQkDNCsx6
+wLIkv0P0/9M+XRi9BYAY+hkgOS18sbYKFNiv6oAmk9N5zQ4LHenIQZCxPGGrB4r7y2tb+BFTzgdc
+1JOlI23ACQMQ110TW1G69ZEG8N1NIu3nEVwJS+3onjxYAMNXVogFyGtvyILtER6jl/anLm7DTwr7
+InGuDCIbOhBeUys1joH7zHHrdbzO+TEBCI8dw/vXhJrxYNfO3g3PK/CzaiACca1z3dxZqr0cnYMI
++iEL1cccqLjDdGWmpzpnVJ4ea5R7A1FpMwAeQUdo8F3mwmt0jycB7HnH/zxcdixp
 -----END PGP PUBLIC KEY BLOCK-----`;
 
    
@@ -1722,7 +1946,7 @@ kQ2SkCl+7vrwOW7/0vX6xY81bFcFJN7vnIFwEHfk7e7JwjA7FPA+ufnu6675rJ10dXp+sqr0vJsZ
     });
 
     let todaysDate = this.formatDate(new Date());
-    let ftpLocation = '/UTMB/SIT/RES_FILE/CIMB/';
+    let ftpLocation = this.getValueFromConfigName('TNGD-SFTP-OUTBOUND-PATH')+'/';
     console.log("Response File Encrypted Adnd Ready To Upload to TNGD");
 
     if(fs.existsSync(this.getValueFromConfigName('CIMB-TNGD-H2H-RESPONSE-UPLOADED')+fileName)){
@@ -1772,9 +1996,9 @@ kQ2SkCl+7vrwOW7/0vX6xY81bFcFJN7vnIFwEHfk7e7JwjA7FPA+ufnu6675rJ10dXp+sqr0vJsZ
 
     if (isProd) {
       config = {
-        host: '47.254.201.24',
+        host: '47.254.216.47',
         port: 2222,
-        username: 'UTMB_user_sbx',
+        username: 'UTMB_user_prod',
         privateKey: fs.readFileSync(SSH_KEY),
       };
     } else {
@@ -1956,8 +2180,9 @@ getTodaysDate() {
 let folderName =  [day,month,year ].join('');
 
 
-
-folderName = this.getCurrent_UAT_DATE_OBJECT([year,month,day].join('')).uatDateDDMMYYYY;
+if(!isProd){
+  folderName = this.getCurrent_UAT_DATE_OBJECT([year,month,day].join('')).uatDateDDMMYYYY;
+}
 
 return folderName;
   }
@@ -1971,7 +2196,10 @@ return folderName;
     if (month.length < 2) month = '0' + month;
     if (day.length < 2) day = '0' + day;
 let folderName =  [year,month,day].join('');
-folderName = this.getCurrent_UAT_DATE_OBJECT([year,month,day].join('')).uatDateYYYYMMDD;
+
+if(!isProd){
+  folderName = this.getCurrent_UAT_DATE_OBJECT([year,month,day].join('')).uatDateYYYYMMDD;
+}
 
 return folderName;
   }
@@ -1999,6 +2227,9 @@ return folderName;
 
 async getNewSequenceNumber()  {
 
+
+
+  //DNW000005253520230825011.xml.pgp
   let currentDateFolder = this.getValueFromConfigName('TNGD_CIMB_IN_PROCESSED') + this.getTodaysDateYYYYMMDD() + '/';
 
   if (!fs.existsSync(currentDateFolder)){
