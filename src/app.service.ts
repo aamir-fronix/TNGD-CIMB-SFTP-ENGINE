@@ -324,7 +324,7 @@ export class AppService {
   }
   
 
- // @Cron('0 */1 * * * *')
+ @Cron('0 */1 * * * *')
   get_TNGD_Inbound_Files() {
     console.log('get_TNGD_Inbound_Files');
     let config: { host: string; port: number; username: string; privateKey: any; };
@@ -979,7 +979,7 @@ XDnp/oiFXH6O/e/eY7w=
           moved_date: moment.format('YYYY-MM-DD HH:mm:ss'),
           updated_date: moment.format('YYYY-MM-DD HH:mm:ss'),
         });
-        //this.upload_TNGD_INBOUND_TO_CIMB(this.getValueFromConfigName('TNGD_UTMB_CIMB_IN') + sequenceObject.encrypt_file_name, sequenceObject);
+        this.upload_TNGD_INBOUND_TO_CIMB(this.getValueFromConfigName('TNGD_UTMB_CIMB_IN') + sequenceObject.encrypt_file_name, sequenceObject);
       } else {
         console.log(
           'Failed to move file to :' +
@@ -1223,7 +1223,7 @@ XDnp/oiFXH6O/e/eY7w=
 
 
 ///===========GET CIMB SFTP OUTBOUND FILES TO UTMB========================================================================================================================
-@Cron('0 */2 * * * *')
+@Cron('0 */4 * * * *')
   get_Outbound_Response_Files_From_CIMB() {
     //appService.testMessage(data.file.filename);
 
@@ -1398,7 +1398,7 @@ XDnp/oiFXH6O/e/eY7w=
 
 
 ///===========GET CIMB SFTP OUTBOUND FILES TO UTMB========================================================================================================================
-@Cron('0 */3 * * * *')
+@Cron('0 */6 * * * *')
   get_Outbound_Error_Response_Files_From_CIMB() {
     //appService.testMessage(data.file.filename);
 
