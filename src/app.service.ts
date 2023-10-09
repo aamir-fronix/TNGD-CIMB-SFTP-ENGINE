@@ -2224,6 +2224,15 @@ kQ2SkCl+7vrwOW7/0vX6xY81bFcFJN7vnIFwEHfk7e7JwjA7FPA+ufnu6675rJ10dXp+sqr0vJsZ
 
     const SSH_KEY = this.getValueFromConfigName('TNGD_CIMB_SFTP_KEY');
     const Client = require('ssh2-sftp-client');
+    let remoteFileName = '';
+
+    if(fileName.includes('.ERR.')){
+      remoteFileName = fileName;
+
+    }else{
+      remoteFileName = "RES_"+fileName;
+
+    }
 
     let config;
 
@@ -2255,7 +2264,7 @@ kQ2SkCl+7vrwOW7/0vX6xY81bFcFJN7vnIFwEHfk7e7JwjA7FPA+ufnu6675rJ10dXp+sqr0vJsZ
         console.log('uploading to path :' + remotePath + '/' + fileName);
         return client.put(
           fs.readFileSync(localFullPathWithFileName),
-          remotePath + '/' + 'RES_'+fileName,
+          remotePath + '/' +remoteFileName,
         );
       })
       .then(async (response) => {
@@ -2266,7 +2275,7 @@ kQ2SkCl+7vrwOW7/0vX6xY81bFcFJN7vnIFwEHfk7e7JwjA7FPA+ufnu6675rJ10dXp+sqr0vJsZ
           status: 'UPLOADED',
           description: 'Uploaded The CIMB Response File To TNGD SFTP',
           source_path_with_file_name: localFullPathWithFileName,
-          target_path_with_file_name: remotePath + '/' + fileName,
+          target_path_with_file_name: remotePath + '/' + remoteFileName,
           uploaded_date: moment.format('YYYY-MM-DD HH:mm:ss'),
           updated_date: moment.format('YYYY-MM-DD HH:mm:ss'),
         });
