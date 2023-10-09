@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { MailerService } from '@nestjs-modules/mailer';
 
-const PROD = true;
+const PROD = false;
 
 @Injectable()
 export class MailService {
