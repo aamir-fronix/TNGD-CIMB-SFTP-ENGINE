@@ -265,7 +265,7 @@ export class AppService {
   }
   
 
- @Cron('0 */5 * * * *')
+ //@Cron('0 */1 * * * *')
   get_TNGD_Inbound_Files() {
     console.log('get_TNGD_Inbound_Files');
     let config: { host: string; port: number; username: string; privateKey: any; };
