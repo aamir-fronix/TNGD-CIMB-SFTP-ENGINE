@@ -23,62 +23,60 @@ let it: any;
 
 
 
-
-
 let UAT_DATE_OBJECTS = [
-  
+
   {
-    currentDate:'20230801',
+    currentDate:'20230901',
     uatDateYYYYMMDD:'20220828',
     uatDateDDMMYYYY:'28082022'
 
   },
 
   {
-    currentDate:'20230802',
+    currentDate:'20230902',
     uatDateYYYYMMDD:'20220829',
     uatDateDDMMYYYY:'29082022'
 
   },
 
   {
-    currentDate:'20230803',
-    uatDateYYYYMMDD:'20220830',
-    uatDateDDMMYYYY:'30082022'
+    currentDate:'20231003',
+    uatDateYYYYMMDD:'20221010',
+    uatDateDDMMYYYY:'10102022'
 
   },
 
   {
-    currentDate:'20230804',
-    uatDateYYYYMMDD:'20220831',
-    uatDateDDMMYYYY:'31082022'
+    currentDate:'20231004',
+    uatDateYYYYMMDD:'20221011',
+    uatDateDDMMYYYY:'11102022'
 
   },
 
   {
-    currentDate:'20230805',
-    uatDateYYYYMMDD:'20220901',
-    uatDateDDMMYYYY:'01092022'
+    currentDate:'20231005',
+    uatDateYYYYMMDD:'20221012',
+    uatDateDDMMYYYY:'12102022'
 
   },
   
   {
-    currentDate:'20230806',
-    uatDateYYYYMMDD:'20220901',
-    uatDateDDMMYYYY:'01092022'
+    currentDate:'20231006',
+    uatDateYYYYMMDD:'20221013',
+    uatDateDDMMYYYY:'13102022'
 
   },
 
   {
-    currentDate:'20230807',
-    uatDateYYYYMMDD:'20220901',
-    uatDateDDMMYYYY:'01092022'
+    currentDate:'20231007',
+    uatDateYYYYMMDD:'20221014',
+    uatDateDDMMYYYY:'14102022'
 
   },
   {
-    currentDate:'20230808',
-    uatDateYYYYMMDD:'20220902',
-    uatDateDDMMYYYY:'02092022'
+    currentDate:'20231008',
+    uatDateYYYYMMDD:'20221014',
+    uatDateDDMMYYYY:'14102022'
 
   },
 
@@ -90,161 +88,158 @@ let UAT_DATE_OBJECTS = [
   },
 
   {
-    currentDate:'20230810',
-    uatDateYYYYMMDD:'20220904',
-    uatDateDDMMYYYY:'04092022'
+    currentDate:'20231010',
+    uatDateYYYYMMDD:'20221015',
+    uatDateDDMMYYYY:'15102022'
 
   },
 
   {
-    currentDate:'20230811',
-    uatDateYYYYMMDD:'20220905',
-    uatDateDDMMYYYY:'05092022'
+    currentDate:'20231011',
+    uatDateYYYYMMDD:'20221016',
+    uatDateDDMMYYYY:'16102022'
 
   },
 
   {
-    currentDate:'20230812',
-    uatDateYYYYMMDD:'20220906',
-    uatDateDDMMYYYY:'06092022'
+    currentDate:'20231012',
+    uatDateYYYYMMDD:'20221017',
+    uatDateDDMMYYYY:'17102022'
 
   },
 
   {
-    currentDate:'20230813',
-    uatDateYYYYMMDD:'20220906',
-    uatDateDDMMYYYY:'06092022'
+    currentDate:'20231013',
+    uatDateYYYYMMDD:'20221018',
+    uatDateDDMMYYYY:'18102022'
+
+  },
+
+
+  {
+    currentDate:'20231014',
+    uatDateYYYYMMDD:'20221019',
+    uatDateDDMMYYYY:'19102022'
+
+  },
+
+
+  {
+    currentDate:'20231015',
+    uatDateYYYYMMDD:'20221019',
+    uatDateDDMMYYYY:'19102022'
 
   },
 
   {
-    currentDate:'20230814',
-    uatDateYYYYMMDD:'20220906',
-    uatDateDDMMYYYY:'06092022'
+    currentDate:'20231016',
+    uatDateYYYYMMDD:'20221019',
+    uatDateDDMMYYYY:'19102022'
 
   },
 
   {
-    currentDate:'20230815',
-    uatDateYYYYMMDD:'20220907',
-    uatDateDDMMYYYY:'07092022'
+    currentDate:'20231017',
+    uatDateYYYYMMDD:'20221020',
+    uatDateDDMMYYYY:'20102022'
 
   },
 
   {
-    currentDate:'20230816',
-    uatDateYYYYMMDD:'20220908',
-    uatDateDDMMYYYY:'08092022'
-
-  },
-
-  {
-    currentDate:'20230817',
-    uatDateYYYYMMDD:'20220909',
-    uatDateDDMMYYYY:'09092022'
-
-  },
-
-  {
-    currentDate:'20230818',
-    uatDateYYYYMMDD:'20220910',
-    uatDateDDMMYYYY:'10092022'
-
-  },
-  
-  
-
-  {
-    currentDate:'20230819',
-    uatDateYYYYMMDD:'20220911',
-    uatDateDDMMYYYY:'11092022'
-
-  },
-
-  {
-    currentDate:'20230820',
-    uatDateYYYYMMDD:'20220911',
-    uatDateDDMMYYYY:'11092022'
-
-  },
-
-  {
-    currentDate:'20230821',
-    uatDateYYYYMMDD:'20220911',
-    uatDateDDMMYYYY:'11092022'
+    currentDate:'20231018',
+    uatDateYYYYMMDD:'20221021',
+    uatDateDDMMYYYY:'21102022'
 
   },
   
+  
+
   {
-    currentDate:'20230822',
-    uatDateYYYYMMDD:'20220912',
-    uatDateDDMMYYYY:'12092022'
+    currentDate:'20231019',
+    uatDateYYYYMMDD:'20221022',
+    uatDateDDMMYYYY:'22102022'
 
   },
 
   {
-    currentDate:'20230823',
-    uatDateYYYYMMDD:'20220913',
-    uatDateDDMMYYYY:'13092022'
+    currentDate:'20231020',
+    uatDateYYYYMMDD:'20221023',
+    uatDateDDMMYYYY:'23102022'
 
   },
 
   {
-    currentDate:'20230824',
+    currentDate:'20231021',
+    uatDateYYYYMMDD:'20221024',
+    uatDateDDMMYYYY:'24102022'
+
+  },
+  {
+    currentDate:'20231022',
+    uatDateYYYYMMDD:'20221024',
+    uatDateDDMMYYYY:'24102022'
+
+  },
+
+  {
+    currentDate:'20231023',
+    uatDateYYYYMMDD:'20221024',
+    uatDateDDMMYYYY:'24102022'
+
+  },
+
+  {
+    currentDate:'20230924',
     uatDateYYYYMMDD:'20220914',
     uatDateDDMMYYYY:'14092022'
 
   },
 
   {
-    currentDate:'20230825',
+    currentDate:'20230925',
     uatDateYYYYMMDD:'20220915',
     uatDateDDMMYYYY:'15092022'
 
   },
 
   {
-    currentDate:'20230826',
+    currentDate:'20230926',
+    uatDateYYYYMMDD:'20221006',
+    uatDateDDMMYYYY:'06102022'
+
+  },
+
+  {
+    currentDate:'20230927',
+    uatDateYYYYMMDD:'20221007',
+    uatDateDDMMYYYY:'07102022'
+
+  },
+
+  {
+    currentDate:'20230928',
     uatDateYYYYMMDD:'20220916',
     uatDateDDMMYYYY:'16092022'
 
   },
 
   {
-    currentDate:'20230827',
-    uatDateYYYYMMDD:'20220916',
-    uatDateDDMMYYYY:'16092022'
-
-  },
-
-  {
-    currentDate:'20230828',
-    uatDateYYYYMMDD:'20220916',
-    uatDateDDMMYYYY:'16092022'
-
-  },
-
-  {
-    currentDate:'20230829',
+    currentDate:'20230929',
     uatDateYYYYMMDD:'20220917',
     uatDateDDMMYYYY:'17092022'
 
   },
 
   {
-    currentDate:'20230830',
+    currentDate:'20230930',
     uatDateYYYYMMDD:'20220918',
     uatDateDDMMYYYY:'18092022'
 
-  },
+  }
+];
 
-  {
-    currentDate:'20230831',
-    uatDateYYYYMMDD:'20220919',
-    uatDateDDMMYYYY:'19092022'
 
-  },
-]
+
 
 @Injectable()
 export class AppService {
