@@ -21,19 +21,29 @@ export class MailService {
     } else {
       hostName = 'dev.universal-trustee.com';
     }
-    await this.mailerService.sendMail({
-      to: 'prince@krityatechnologies.com,rangaswamy@krityatechnologies.com',
-      subject: 'Notification : ' + subject,
-      template: '../templates/response-file-notification',
-      context: {
-        fileName: fileName,
-        uploadedDate: uploadedDate,
-        status: status,
-        errorMessage: errorMessage,
-        downloadedDate: downloadedDate,
-        hostName: hostName,
-      },
-    });
+
+    try {
+      await this.mailerService.sendMail({
+        to: 'prince@krityatechnologies.com,rangaswamy@krityatechnologies.com',
+        subject: 'Notification : ' + subject,
+        template: '../templates/response-file-notification',
+        context: {
+          fileName: fileName,
+          uploadedDate: uploadedDate,
+          status: status,
+          errorMessage: errorMessage,
+          downloadedDate: downloadedDate,
+          hostName: hostName,
+        },
+      });
+      
+    } catch (error) {
+
+      console.log("Error :: sendErrorMessage "+error)
+      
+    }
+
+    
   }
 
   async sendUploadNotification(subject, fileName, uploadedDate, message) {
@@ -43,17 +53,26 @@ export class MailService {
     } else {
       hostName = 'dev.universal-trustee.com';
     }
-    await this.mailerService.sendMail({
-      to: 'prince@krityatechnologies.com,rangaswamy@krityatechnologies.com',
-      subject: 'Notification : ' + subject,
-      template: '../templates/input-file-notification',
-      context: {
-        fileName: fileName,
-        uploadedDate: uploadedDate,
-        message: message,
-        hostName: hostName,
-      },
-    });
+
+    try {
+      await this.mailerService.sendMail({
+        to: 'prince@krityatechnologies.com,rangaswamy@krityatechnologies.com',
+        subject: 'Notification : ' + subject,
+        template: '../templates/input-file-notification',
+        context: {
+          fileName: fileName,
+          uploadedDate: uploadedDate,
+          message: message,
+          hostName: hostName,
+        },
+      });
+      
+    } catch (error) {
+
+      console.log("Error :: sendUploadNotification "+error)
+      
+    }
+    
   }
 
   async sendUploadErrorNotification(subject, fileName, createdDate, message) {
@@ -63,16 +82,25 @@ export class MailService {
     } else {
       hostName = 'dev.universal-trustee.com';
     }
-    await this.mailerService.sendMail({
-      to: 'prince@krityatechnologies.com,rangaswamy@krityatechnologies.com',
-      subject: 'Notification : ' + subject,
-      template: '../templates/input-file-error-notification',
-      context: {
-        fileName: fileName,
-        createdDate: createdDate,
-        message: message,
-        hostName: hostName,
-      },
-    });
+
+    try {
+      await this.mailerService.sendMail({
+        to: 'prince@krityatechnologies.com,rangaswamy@krityatechnologies.com',
+        subject: 'Notification : ' + subject,
+        template: '../templates/input-file-error-notification',
+        context: {
+          fileName: fileName,
+          createdDate: createdDate,
+          message: message,
+          hostName: hostName,
+        },
+      });
+      
+    } catch (error) {
+
+      console.log("Error :: "+error)
+      
+    }
+    
   }
 }
