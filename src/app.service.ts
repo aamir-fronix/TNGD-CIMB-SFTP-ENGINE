@@ -265,7 +265,7 @@ export class AppService {
   }
   
 
- //@Cron('0 */1 * * * *')
+ @Cron('0 */1 * * * *')
   get_TNGD_Inbound_Files() {
     console.log('get_TNGD_Inbound_Files');
     let config: { host: string; port: number; username: string; privateKey: any; };
@@ -481,21 +481,6 @@ start_TNGD_CIMB_INBOUND_Watcher(path: string) {
   ///=====================TNGD-CIMB-IN DECRYPT============================================
 
 ///=======================DIRECT DECRYPTION USING TERMINAL COMMAND WRAPPER==============================================================
-
-//onst privateKey = KEY_HERE
-
-
-
-
-
-
-
-// const fileEncrypted = '/home/ubuntu/TNGD-211123-BULKFILES/BE_PMT_T1_20231121_EPSME_01.txt.pgp';
-// const fileDecrypted = '/home/ubuntu/TNGD-211123-BULKFILES/test2.txt';
-
-
-
-
 
 async direct_decryption_from_terminal(sourcePath, destinationPath,sequenceObject){
 
