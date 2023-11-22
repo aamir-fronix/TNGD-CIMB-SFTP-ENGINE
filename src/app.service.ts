@@ -18,7 +18,7 @@ let BASE_PATH = '';
 
 const openpgp = require('openpgp');
 const fs = require('fs');
-const isProd = false;
+const isProd = true;
 let it: any;
 
 
@@ -479,6 +479,183 @@ start_TNGD_CIMB_INBOUND_Watcher(path: string) {
 
 
   ///=====================TNGD-CIMB-IN DECRYPT============================================
+
+///=======================DIRECT DECRYPTION USING TERMINAL COMMAND WRAPPER==============================================================
+
+//onst privateKey = KEY_HERE
+
+
+
+
+
+
+
+// const fileEncrypted = '/home/ubuntu/TNGD-211123-BULKFILES/BE_PMT_T1_20231121_EPSME_01.txt.pgp';
+// const fileDecrypted = '/home/ubuntu/TNGD-211123-BULKFILES/test2.txt';
+
+
+
+
+
+async direct_decryption_from_terminal(sourcePath, destinationPath,sequenceObject){
+
+const gpg = require("gpg")
+
+let privateKey=`-----BEGIN PGP PRIVATE KEY BLOCK-----
+
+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
+ydd9AXXOAUnzPlyi4g+m2tsJpQ==
+=BbWq
+-----END PGP PRIVATE KEY BLOCK-----`;
+
+
+
+
+gpg.importKey(privateKey, [], (success, err) => {
+  const args = [
+    "--pinentry-mode",
+    "loopback",
+    "--passphrase",
+    "Kritya@123_",
+  ]
+  gpg.callStreaming(sourcePath, destinationPath, args, (err, success) => {
+     console.log("Success ",success); 
+     console.log("Error : ",err);
+
+
+    if(err == null){///after success full decryption
+      console.log("====================Inside DECRYPT FUNCTION ==========================");
+      this.modify_TNGD_CIMB_INPUT_fileAndEncrypt(sequenceObject.current_date_folder +
+        sequenceObject.decrypt_file_name, sequenceObject);
+      
+    }
+    else///eafter failure
+    {
+     
+    }
+  })
+});
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+///=======================DIRECT DECRYPTION USING TERMINAL COMMAND WRAPPER==============================================================
+
+
   async decrypt_TNGD_CIMB_INBOUND(path: string, fileName: string, sequenceObject: any) {
     let certName: string;
     if (isProd) {
@@ -837,7 +1014,7 @@ RFe5avX0gR3QDXz+twOzTItDwLVC7NVCiqD08owEsMXT/U8hrRlM4brbql+9yIaA
       }
     }
 
-    await new Promise((r) => setTimeout(r, 5000));
+    //await new Promise((r) => setTimeout(r, 5000));
 
     console.log(
       'Reading the file to decrypt :' +
@@ -850,28 +1027,33 @@ RFe5avX0gR3QDXz+twOzTItDwLVC7NVCiqD08owEsMXT/U8hrRlM4brbql+9yIaA
         fileName,
     );
 
-    const dataToBeDecryptedInPGPFormat = fs.readFileSync(
-      this.getValueFromConfigName('TNGD_CIMB_IN_PROCESSED') + fileName,
-    );
-
-    // console.log(
-    //   'data to be decrypted in pgp format :' + dataToBeDecryptedInPGPFormat,
+    // const dataToBeDecryptedInPGPFormat = fs.readFileSync(
+    //   this.getValueFromConfigName('TNGD_CIMB_IN_PROCESSED') + fileName,
     // );
 
-    const encryptedMessage = await openpgp.readMessage({
-      binaryMessage: dataToBeDecryptedInPGPFormat, // parse encrypted bytes
-    });
+    // // console.log(
+    // //   'data to be decrypted in pgp format :' + dataToBeDecryptedInPGPFormat,
+    // // );
 
-    //console.log('actual encrypted message :' + encryptedMessage);
+    // const encryptedMessage = await openpgp.readMessage({
+    //   binaryMessage: dataToBeDecryptedInPGPFormat, // parse encrypted bytes
+    // });
 
-    const { data: decryptedData } = await openpgp.decrypt({
-      message: encryptedMessage,
-      decryptionKeys: decryptionKey, // decrypt with password
-      config: { allowInsecureDecryptionWithSigningKeys: true },
-    });
+    // //console.log('actual encrypted message :' + encryptedMessage);
+
+    // const { data: decryptedData } = await openpgp.decrypt({
+    //   message: encryptedMessage,
+    //   decryptionKeys: decryptionKey, // decrypt with password
+    //   config: { allowInsecureDecryptionWithSigningKeys: true },
+    // });
 
     //console.log('decrypted message :' + Buffer.from(decryptedData).toString()); // Uint8Array([0x01, 0x01, 0x01])
 
+
+    this.direct_decryption_from_terminal(this.getValueFromConfigName('TNGD_CIMB_IN_PROCESSED') + fileName,
+       sequenceObject.current_date_folder + sequenceObject.decrypt_file_name, 
+       sequenceObject
+    );
     console.log(
       'File decrypted as :' +
         sequenceObject.current_date_folder +
@@ -884,11 +1066,11 @@ RFe5avX0gR3QDXz+twOzTItDwLVC7NVCiqD08owEsMXT/U8hrRlM4brbql+9yIaA
        sequenceObject.decrypt_file_name
     );
 
-    fs.writeFileSync(
-       sequenceObject.current_date_folder +
-        sequenceObject.decrypt_file_name,
-      Buffer.from(decryptedData).toString(),
-    );
+    // fs.writeFileSync(
+    //    sequenceObject.current_date_folder +
+    //     sequenceObject.decrypt_file_name,
+    //   Buffer.from(decryptedData).toString(),
+    // );
 
     let moment = moment_tz().tz('Asia/Kuala_Lumpur');
 
@@ -906,9 +1088,10 @@ RFe5avX0gR3QDXz+twOzTItDwLVC7NVCiqD08owEsMXT/U8hrRlM4brbql+9yIaA
       updated_date: moment.format('YYYY-MM-DD HH:mm:ss'),
     });
 
-    this.modify_TNGD_CIMB_INPUT_fileAndEncrypt(sequenceObject.current_date_folder +
-       sequenceObject.decrypt_file_name, sequenceObject);
-    return Buffer.from(decryptedData).toString();
+    // this.modify_TNGD_CIMB_INPUT_fileAndEncrypt(sequenceObject.current_date_folder +
+    //    sequenceObject.decrypt_file_name, sequenceObject);
+    // return Buffer.from(decryptedData).toString();
+    return;
   }
 
   ///==============TNGD-CIMB-INBOUND DECRYPT================================================================
@@ -1016,7 +1199,7 @@ cLM=
       modifiedDecryptFileNameWithPath,
     );
 
-    console.log("Data to be encrypted: ", plainData.toString());
+    //console.log("Data to be encrypted: ", plainData.toString());
 
     const binaryMessage = await openpgp.createMessage({
       binary: new Uint8Array(plainData),
@@ -1075,6 +1258,12 @@ cLM=
           moved_date: moment.format('YYYY-MM-DD HH:mm:ss'),
           updated_date: moment.format('YYYY-MM-DD HH:mm:ss'),
         });
+        // console.log("***************************************************************************");
+        // console.log("*                                    WARNING                              *");
+        // console.log("* CURRENTLY  INSIDE encrypt_TNGD_CIMB_INBOUND upload_TNGD_INBOUND_TO_CIMB *");
+        // console.log("* IS COMMENTED FOR TESTING PURPOSE. UNCOMMENT AFTER TESTING HAS BEEN DONE *");
+        // console.log("* FOR NORMAL WORKING CONDITION    (LINE NO - 1270)                        *");
+        // console.log("***************************************************************************");
         this.upload_TNGD_INBOUND_TO_CIMB(this.getValueFromConfigName('TNGD_UTMB_CIMB_IN') + sequenceObject.encrypt_file_name, sequenceObject);
       } else {
         console.log(
@@ -1132,7 +1321,7 @@ cLM=
     localFullPathWithFileName: string,
     sequenceObject:any
   ) {
-    console.log("Called upload_TNGD_INBOUND_TO_CIMB...");
+    
     let fileName = sequenceObject.encrypt_file_name;
     let remotePath = '/Inbound/'+fileName;
     // console.log('SFTP remotePath :' + localFullPathWithFileName);
