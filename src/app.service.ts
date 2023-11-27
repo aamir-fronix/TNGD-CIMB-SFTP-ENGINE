@@ -470,7 +470,10 @@ start_TNGD_CIMB_INBOUND_Watcher(path: string) {
           sequenceObject.encrypt_file_name
           
         );
-        this.decrypt_TNGD_CIMB_INBOUND(path, fileName, sequenceObject);
+        await this.decrypt_TNGD_CIMB_INBOUND(path, fileName, sequenceObject);
+
+        console.log("========SLEEPING FOR 15 SECONDS BEFORE GETTING NEXT FILE=============");
+        await new Promise((r) => setTimeout(r, 15000));
     }
 
        
