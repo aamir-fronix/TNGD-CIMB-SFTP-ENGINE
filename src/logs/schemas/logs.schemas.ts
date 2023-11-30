@@ -54,8 +54,13 @@ export class LogsEntity extends Document {
 
   readonly source_path_with_file_name: string;
   readonly target_path_with_file_name: string;
-  readonly active: boolean;
+  readonly total_transactions: number;
+  readonly total_amount: number;
+  readonly last_record: number;
+
+  readonly active: string;
 }
+
 
 export const LogsSchema = new Schema({
   file_name: { type: String, unique: true, required: true },
@@ -108,5 +113,10 @@ export const LogsSchema = new Schema({
 
   source_path_with_file_name: { type: String },
   target_path_with_file_name: { type: String },
+
+  total_transactions: { type: Number },
+  total_amount: { type: Number },
+  last_record: { type: String },
+
   active: { type: Boolean },
 });

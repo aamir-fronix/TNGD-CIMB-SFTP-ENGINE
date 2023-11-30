@@ -2,6 +2,14 @@ import { Injectable } from '@nestjs/common';
 import { MailerService } from '@nestjs-modules/mailer';
 
 const PROD = true;
+const TEMPLATE_PATH = '/Users/rangaswamy/WORKSPACE/UTMB-PROJECTS/TNGD-CIMB-SFTP-ENGINE/test/TNGD_CIMB/TEMPLATE_PATH';
+//const TEMPLATE_PATH = '/var/TNGD_CIMB/TEMPLATE_PATH';// PRODUCTION TEMPLATE PATH
+
+//UNCOMMENT THIS FOR PRODUCTIONS
+//const TO_ADDESSES = 'prince@krityatechnologies.com,rangaswamy@krityatechnologies.com';
+const TO_ADDESSES = 'rangaswamy@krityatechnologies.com';
+
+
 
 @Injectable()
 export class MailService {
@@ -24,9 +32,9 @@ export class MailService {
 
     try {
       await this.mailerService.sendMail({
-        to: 'prince@krityatechnologies.com,rangaswamy@krityatechnologies.com',
+        to: TO_ADDESSES,
         subject: 'Notification : ' + subject,
-        template: '../templates/response-file-notification',
+        template: TEMPLATE_PATH + '/templates/response-file-notification',
         context: {
           fileName: fileName,
           uploadedDate: uploadedDate,
@@ -56,9 +64,9 @@ export class MailService {
 
     try {
       await this.mailerService.sendMail({
-        to: 'prince@krityatechnologies.com,rangaswamy@krityatechnologies.com',
+        to: TO_ADDESSES,
         subject: 'Notification : ' + subject,
-        template: '../templates/input-file-notification',
+        template: TEMPLATE_PATH + '/templates/input-file-notification',
         context: {
           fileName: fileName,
           uploadedDate: uploadedDate,
@@ -85,9 +93,9 @@ export class MailService {
 
     try {
       await this.mailerService.sendMail({
-        to: 'prince@krityatechnologies.com,rangaswamy@krityatechnologies.com',
+        to: TO_ADDESSES,
         subject: 'Notification : ' + subject,
-        template: '../templates/input-file-error-notification',
+        template: TEMPLATE_PATH + '/templates/input-file-error-notification',
         context: {
           fileName: fileName,
           createdDate: createdDate,

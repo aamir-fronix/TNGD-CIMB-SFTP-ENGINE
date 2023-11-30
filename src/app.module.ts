@@ -19,11 +19,43 @@ import { LogsService } from './logs/logs.service';
 import { LogsSchema } from './logs/schemas/logs.schemas';
 import { MailModule } from './mail/mail.module';
 import { ScheduleModule } from '@nestjs/schedule';
+import { BullModule } from '@nestjs/bull';
+import { TNGDInputFileProcessor } from './processors/tngd-input-file.processor';
+
 
 const fs = require('fs');
 
 @Module({
   imports: [
+    BullModule.forRoot({
+      // limiter: {
+      //   max: 1,
+      //   duration: 20000
+      // },
+      
+      redis: {
+        host: 'localhost',
+        port: 6379,
+      },
+      // limiter: {
+      //   max: 1,      // Max number of jobs processed
+      //   duration: 10000, // per duration in milliseconds
+      //   bounceBack: false // When jobs get rate limited, they stay in the waiting queue and are not moved to the delayed queue
+      // },
+      // defaultJobOptions:{
+      //   delay:10000,
+      //   lifo:true
+      // },
+      
+      // settings:{
+      //   lockDuration: 300000,
+      //   lockRenewTime:150000
+      // }
+    }),
+    BullModule.registerQueueAsync({
+      name: 'process-tngd-h2h-input-file-que',
+      
+    }),
     ScheduleModule.forRoot(),
     MongooseModule.forFeature([{ name: 'assets', schema: LogsSchema }]),
     ConfigModule.forRoot({
@@ -117,6 +149,7 @@ const fs = require('fs');
     CertsService,
     ConfigService,
     LogsService,
+    TNGDInputFileProcessor
   ],
 })
 export class AppModule {}
