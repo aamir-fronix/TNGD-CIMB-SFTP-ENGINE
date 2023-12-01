@@ -2,8 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { MailerService } from '@nestjs-modules/mailer';
 
 const PROD = true;
-const TEMPLATE_PATH = '/Users/rangaswamy/WORKSPACE/UTMB-PROJECTS/TNGD-CIMB-SFTP-ENGINE/test/TNGD_CIMB/TEMPLATE_PATH';
-//const TEMPLATE_PATH = '/var/TNGD_CIMB/TEMPLATE_PATH';// PRODUCTION TEMPLATE PATH
+//const TEMPLATE_PATH = '/Users/rangaswamy/WORKSPACE/UTMB-PROJECTS/TNGD-CIMB-SFTP-ENGINE/test/TNGD_CIMB/TEMPLATE_PATH';
+const TEMPLATE_PATH = '/var/TNGD_CIMB/TEMPLATE_PATH';// PRODUCTION TEMPLATE PATH
 
 //UNCOMMENT THIS FOR PRODUCTIONS
 //const TO_ADDESSES = 'prince@krityatechnologies.com,rangaswamy@krityatechnologies.com';
