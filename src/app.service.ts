@@ -20,7 +20,7 @@ let BASE_PATH = '';
 
 const openpgp = require('openpgp');
 const fs = require('fs');
-const isProd = false;
+const isProd = true;
 let it: any;
 
 
