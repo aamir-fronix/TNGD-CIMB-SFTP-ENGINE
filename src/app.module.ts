@@ -21,6 +21,7 @@ import { MailModule } from './mail/mail.module';
 import { ScheduleModule } from '@nestjs/schedule';
 import { BullModule } from '@nestjs/bull';
 import { TNGDInputFileProcessor } from './processors/tngd-input-file.processor';
+import { TNGDResponseFileProcessor } from './processors/cimb-h2h-response-file.processor';
 
 
 const fs = require('fs');
@@ -55,7 +56,11 @@ const fs = require('fs');
     BullModule.registerQueueAsync({
       name: 'process-tngd-h2h-input-file-que',
       
-    }),
+    },
+    {
+      name: 'process-tngd-h2h-response-file-que'
+    }
+    ),
     ScheduleModule.forRoot(),
     MongooseModule.forFeature([{ name: 'assets', schema: LogsSchema }]),
     ConfigModule.forRoot({
@@ -149,7 +154,9 @@ const fs = require('fs');
     CertsService,
     ConfigService,
     LogsService,
-    TNGDInputFileProcessor
+    TNGDInputFileProcessor,
+    TNGDResponseFileProcessor,
+
   ],
 })
 export class AppModule {}
