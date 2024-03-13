@@ -1488,7 +1488,7 @@ H29keSfnHsZrsAAAAedG5nZEBkZXYudW5pdmVyc2FsLXRydXN0ZWUuY29tAQIDBAU=
               this.info('FILE TO BE UPLOADED TO EMAIL ENGINE ==== :' + inputFileName);
               console.log('FILE TO BE UPLOADED TO EMAIL ENGINE ==== :' + inputFileName);
 
-              this.upload_TNGD_H2H_INBOUND_TO_PORTAL(inputFileName,fileName.split('.')[0]+ '.txt' ); 
+              //this.upload_TNGD_H2H_INBOUND_TO_PORTAL(inputFileName,fileName.split('.')[0]+ '.txt' ); 
               } catch (error) {
                 console.log("upload_TNGD_INBOUND_TO_CIMB :: Error while Uploading to Email Engine in PORTAL: "+error);
               }
