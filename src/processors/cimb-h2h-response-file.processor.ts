@@ -233,13 +233,13 @@ async processTheNewResponseFileSync(path: string, fileName: string, job) {
   console.log('Processing new response file : ' + fileName);
   this.info('Processing new response file : ' + fileName);
 
-  try {
-    let currentDateFolder = this.getValueFromConfigName('TNGD_CIMB_IN_PROCESSED') + this.getTodaysDateYYYYMMDD() + '/';
-    let inputFileName = currentDateFolder + fileName.split('.')[0]+ '.txt';
-    this.upload_TNGD_H2H_INBOUND_TO_PORTAL(inputFileName,fileName.split('.')[0]+ '.txt' ); 
-    } catch (error) {
-      console.log("processTheNewResponseFileSync :: Error while Uploading to Email Engine in PORTAL: "+error);
-    }
+  // try {
+  //   let currentDateFolder = this.getValueFromConfigName('TNGD_CIMB_IN_PROCESSED') + this.getTodaysDateYYYYMMDD() + '/';
+  //   let inputFileName = currentDateFolder + fileName.split('.')[0]+ '.txt';
+  //   this.upload_TNGD_H2H_INBOUND_TO_PORTAL(inputFileName,fileName.split('.')[0]+ '.txt' ); 
+  //   } catch (error) {
+  //     console.log("processTheNewResponseFileSync :: Error while Uploading to Email Engine in PORTAL: "+error);
+  //   }
 
   let fileType;
   

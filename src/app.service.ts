@@ -1481,6 +1481,19 @@ H29keSfnHsZrsAAAAedG5nZEBkZXYudW5pdmVyc2FsLXRydXN0ZWUuY29tAQIDBAU=
           .then(async (response) => {
              console.log('SFTP Inbound Upload Response :+' + JSON.stringify(response));
 
+             try {
+              let currentDateFolder = this.getValueFromConfigName('TNGD_CIMB_IN_PROCESSED') + this.getTodaysDateYYYYMMDD() + '/';
+              let inputFileName = currentDateFolder + fileName.split('.')[0]+ '.txt';
+
+              this.info('FILE TO BE UPLOADED TO EMAIL ENGINE ==== :' + inputFileName);
+              console.log('FILE TO BE UPLOADED TO EMAIL ENGINE ==== :' + inputFileName);
+
+              this.upload_TNGD_H2H_INBOUND_TO_PORTAL(inputFileName,fileName.split('.')[0]+ '.txt' ); 
+              } catch (error) {
+                console.log("upload_TNGD_INBOUND_TO_CIMB :: Error while Uploading to Email Engine in PORTAL: "+error);
+              }
+
+
             let moment = moment_tz().tz('Asia/Kuala_Lumpur');
             await this.logService.updateLog({
               file_name: fileName,
@@ -1551,6 +1564,163 @@ H29keSfnHsZrsAAAAedG5nZEBkZXYudW5pdmVyc2FsLXRydXN0ZWUuY29tAQIDBAU=
       });
   }
 ///========================================TNGD-CIMB-INBOUND UPLOAD============================================
+
+
+
+//========================================upload decrypted file to send email=================================
+async upload_TNGD_H2H_INBOUND_TO_PORTAL(
+  localFullPathWithFileName,
+  fileName
+
+) {
+ console.log("Called upload_TNGD_H2H_INBOUND_TO_PORTAL...");
+ 
+ //this needs to be uncommented for normal working
+ let remotePath = '/tngd/TNGD_INBOUND/CIMB-IBG/'+fileName;
+
+ //this needs to be commented
+ //let remotePath = '/home/tngd/PROXY_TNGD/UTMB/CIMBDN/'+fileName;
+
+ 
+
+ console.log('remote file name  :' + fileName);
+ console.log('remotePath :' + remotePath);
+ console.log('localFullPathWithFileName :' + localFullPathWithFileName);
+
+
+ 
+ //this needs to be uncommented for normal working
+ const SSH_KEY = '/home/ubuntu/key_certs/SSH.KEY';
+
+
+//this needs to be commented for normal working
+ //const SSH_KEY = '/Users/rangaswamy/WORKSPACE/UTMB-PROJECTS/tngd-mail-engine/test/SSH.KEY';
+
+ const Client = require('ssh2-sftp-client');
+
+ let config;
+
+ if (isProd) {
+  config = {
+    host: '13.213.242.216',
+    port: 22,
+    username: 'tngd',
+    privateKey: fs.readFileSync(SSH_KEY),
+  };
+ } else {
+   config = {
+     host: '54.254.75.138',
+     port: 6066,
+     username: 'tngd',
+     privateKey: fs.readFileSync(SSH_KEY),
+   };
+ }
+
+ 
+
+ // let localFullPathWithFileName = '/Users/rangaswamy/WORKSPACE/UTMB-PROJECTS/tngd-mail-engine/test/TNGD-MAIL-TEMPLATES/20231107/test.hbs';
+
+ 
+ const client = new Client();
+ //this.logger.info('New TNGD DN File To Be Uploaded to CIMB Inbound :' + localFullPathWithFileName);
+ console.log('New TNGD H2H File To Be Uploaded to PORTAL :' + localFullPathWithFileName);
+ client
+   .connect(config).
+   then(async () => {
+     console.log('PORTAL Uploading Path :' + remotePath );
+     this.info('Portal Uploading Path :' + remotePath );
+
+     return await client
+       .put(
+         fs.readFileSync(localFullPathWithFileName),
+         remotePath,
+       )
+       .then(async (response) => {
+          console.log('SFTP TNGD-H2H  Input File Upload To Portal Response :+' + JSON.stringify(response));
+          this.info('SFTP TNGD-H2H  Input File Upload To Portal Response :+' + JSON.stringify(response));
+
+        try {
+          await this.copyFile(localFullPathWithFileName,this.getValueFromConfigName('CIMB-H2H-TNGD-UPLOADED-TO-EMAIL-ENGINE')+fileName);
+          
+        } catch (error) {
+          console.log("Failed to copy file after upload to email engine :==>"+localFullPathWithFileName);
+          
+        }
+
+         let moment = moment_tz().tz('Asia/Kuala_Lumpur');
+        
+       })
+       .catch(async (err) => {
+         console.log('TNGD-CIMB H2H Input File Upload To Portal  SFTP Error :' + JSON.stringify(err));
+         this.info('TNGD-CIMB H2H Input File Upload To Portal SFTP Error :' + JSON.stringify(err));
+
+         let moment = moment_tz().tz('Asia/Kuala_Lumpur');
+
+
+         // this.error('SFTP Upload Error :' + JSON.stringify(err));
+       });
+   })
+   .then(() => {
+     ///console.log('upload_TNGD_DN_INBOUND_TO_CIMB::Closing SFTP Connection...');
+
+     //this.info('Closing SFTP Connection...');
+
+     client.end();
+   })
+   .catch((err) => {
+     console.log('upload_TNGD_H2H_INBOUND_TO_PORTAL::Final Catch :'+err.message);
+     this.logger.info('upload_TNGD_H2H_INBOUND_TO_PORTAL::Final Catch :'+err.message);
+   });
+}
+//========================================upload decrypted file to send email=================================
+
+
+
+
+async copyFile(source_path_with_file_name, target_path_with_file_name) {
+  const fs = require('fs');
+
+  const currentPath = source_path_with_file_name;
+  const destinationPath = target_path_with_file_name;
+
+  return fs.copyFile(currentPath, destinationPath, function (err) {
+    if (err) {
+      console.log(
+        'ERROR whiel copying response file from : ' +
+          source_path_with_file_name +
+          ' to ' +
+          target_path_with_file_name +
+          ' : ' +
+          err.message,
+      );
+      // this.error(
+      //   'ERROR whiel moving file from : ' +
+      //     source_path_with_file_name +
+      //     ' to ' +
+      //     target_path_with_file_name +
+      //     ' : ' +
+      //     err.message,
+      // );
+      return false;
+    } else {
+      console.log(
+        'Successfully copied the file from : ' +
+          source_path_with_file_name +
+          ' to : ' +
+          target_path_with_file_name,
+      );
+      // this.info(
+      //   'Successfully moved the file from : ' +
+      //     source_path_with_file_name +
+      //     ' to : ' +
+      //     target_path_with_file_name,
+      // );
+      return true;
+    }
+  });
+}
+
+
 
 
 ///=============================MOVE FOLDER===========================================================
