@@ -56,7 +56,7 @@ const bicLookUp = [
   { id: '18', value: 'RHBBMYKL' },
   { id: '39', value: 'MSMEMYK1' },
   { id: '14', value: 'SCBLMYKX' },
-  { id: '51`', value: 'SMBCMYKL' },
+  { id: '51', value: 'SMBCMYKL' },
   { id: '46', value: 'RBSSGBKA' },
   { id: '26', value: 'UOVBMYKL' },
 ];
