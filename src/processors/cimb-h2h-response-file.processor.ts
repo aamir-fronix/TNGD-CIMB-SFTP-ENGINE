@@ -21,7 +21,7 @@ const fs = require('fs');
 //let it: any;
 
 
-const isProd = false;
+const isProd = true;
 
 
 
