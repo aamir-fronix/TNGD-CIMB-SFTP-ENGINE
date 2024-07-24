@@ -3013,5 +3013,111 @@ getCurrent_UAT_DATE_OBJECT(currentDate){
 
 ///===========================================================================================================
 
+@Cron('0 */30 * * * *')
+watch_missed_reponses_to_upload_to_TNGD()
+{
+
+  try {
+
+console.log(".........................watch_missed_reponses_to_upload_to_TNGD................");
+const fs = require('fs');
+const path = require('path');
+
+// Directory to search
+const directoryPath = this.getValueFromConfigName('CIMB-TNGD-H2H-RESPONSE');;
+const failed_response = this.getValueFromConfigName('FAILED-RESPONSE');
+
+// Get the current time
+const now = new Date();
+const thirtyMinutesAgo:any = new Date(now.getTime()-30 * 60 * 1000);
+
+// Read the directory
+fs.readdir(directoryPath, (err, files) => {
+    if (err) {
+        return console.log('Unable to scan directory: ' + err);
+    }
+
+    files.forEach(file => {
+        const filePath = path.join(directoryPath, file);
+
+        // Get file stats
+        fs.stat(filePath, async (err, stats) => {
+            
+            
+            if (err) {
+                return console.log(`Unable to get stats for file: ${filePath}, error: ${err}`);
+            }
+
+            const creationTime:any = new Date(stats.birthtime );
+
+            // Check if the file was created within the last 30 minutes
+            if (thirtyMinutesAgo>= creationTime ) {
+                console.log(`File: ${file}, Created: ${creationTime}, 30 minutes ago : ${thirtyMinutesAgo}`);
+
+                console.log("difference :" + (thirtyMinutesAgo-creationTime));
+
+
+                try {
+                let log = await this.logService.get_TNGD_CIMB_log(file);
+
+                let originalFileName = log.original_file_name;
+                console.log("ORIGINAL FILE NAME : "+originalFileName);
+
+                if(fs.existsSync(this.getValueFromConfigName('CIMB-TNGD-H2H-RESPONSE-UPLOADED')+originalFileName)){
+                  console.log("STNGD H2H  Response File Already Downloaded, Decrypted And Uploaded :"+originalFileName);
+                }
+                else{
+                  console.log("---------------------------------------------------------------------------------------------");
+                  console.log("New Failed Response File Found : "+file);
+                  console.log("Original File Name : "+originalFileName);
+                  console.log("---------------------------------------------------------------------------------------------");
+                  this.move_failed_response_files(filePath, failed_response);
+                }
+                  
+                } catch (error) {
+                  console.log("Error : watch_missed_reponses_to_upload_to_TNGD : "+error);
+                  
+                }
+              
+            }
+        });
+    });
+});
+
+
+    
+  } catch (error) {
+
+    console.log("Error while watching filed responses......"+error);
+    
+  }
+
+  
+  
+
+}
+
+ move_failed_response_files(sourceFilePath, destinationDir) {
+  const fs = require('fs');
+  const path = require('path');
+
+  // if (!fs.existsSync(destinationDir)) {
+  //     console.log("File Already exists in destination path : "+destinationDir);
+  //     return;
+  // }
+  
+  // Destination file path
+  const destinationFilePath = path.join(destinationDir, path.basename(sourceFilePath));
+  
+  // Move the file
+  fs.rename(sourceFilePath, destinationFilePath, (err) => {
+      if (err) {
+          console.log('Error moving file:', err);
+          return console.error('Error moving file:', err);
+      }
+      console.log(`File moved to ${destinationFilePath}`);
+  });
+  }
+
 }
 

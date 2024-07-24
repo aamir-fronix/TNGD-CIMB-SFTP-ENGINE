@@ -246,7 +246,9 @@ export class LogsService {
         active: true,
       });
 
-      console.log('Database log : ' + log);
+      //console.log('Database log : ' + log);
+      this.logger.info('Database log  : ' + log);
+
 
       if (log) {
         return true;
@@ -266,7 +268,9 @@ export class LogsService {
         active: true,
       });
 
-      console.log('Database log : ' + log);
+      //console.log('Database log : ' + log);
+      this.logger.info('Database log  : ' + log);
+
 
       if (log) {
         return true;
@@ -287,7 +291,9 @@ export class LogsService {
         active: true,
       });
 
-      console.log('Database log : ' + log);
+      //console.log('Database log : ' + log);
+      this.logger.info('Database log  : ' + log);
+
 
       if (log) {
         return true;
@@ -309,7 +315,9 @@ export class LogsService {
         active: true,
       });
 
-      console.log('Database log : ' + log);
+      this.logger.info('Database log  : ' + log);
+      //console.log('Database log File Name  : ' + fileNameWithoutExtension);
+
 
       if (log) {
         return log;
@@ -330,7 +338,9 @@ export class LogsService {
         active: true,
       });
 
-      console.log('Database log : ' + log);
+      //console.log('Database log : ' + log);
+      this.logger.info('Database log  : ' + log);
+
 
       if (log) {
         return log;
